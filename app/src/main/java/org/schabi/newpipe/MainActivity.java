@@ -120,6 +120,7 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.WeakHashMap;
 import java.util.Objects;
 
@@ -152,6 +153,12 @@ public class MainActivity extends AppCompatActivity {
     private static final int ORDER = 0;
     public static final String KEY_IS_IN_BACKGROUND = "is_in_background";
 
+    // Y-SYNC: things that only have to happen once per process. A rotation
+    // recreates the activity, and redoing them every time made it stall.
+    private static boolean webViewPreloaded;
+    @Nullable
+    private static Locale prettyTimeLocale;
+
     private SharedPreferences sharedPreferences;
     private SharedPreferences.Editor sharedPrefEditor;
     /*//////////////////////////////////////////////////////////////////////////
@@ -172,9 +179,13 @@ public class MainActivity extends AppCompatActivity {
         // Fixes text color turning black in dark/black mode:
         // https://github.com/TeamNewPipe/NewPipe/issues/12016
         // For further reference see: https://issuetracker.google.com/issues/37124582
-        if (DeviceUtils.supportsWebView()) {
+        // Y-SYNC: creating a WebView is slow, so a recreated activity (rotation)
+        // skips it once the process has already done it for a first activity.
+        if (DeviceUtils.supportsWebView()
+                && !(savedInstanceState != null && webViewPreloaded)) {
             try {
                 new WebView(this);
+                webViewPreloaded = true;
             } catch (final Throwable e) {
                 if (DEBUG) {
                     Log.e(TAG, "Failed to create WebView", e);
@@ -217,7 +228,10 @@ public class MainActivity extends AppCompatActivity {
         }
         openMiniPlayerUponPlayerStarted();
 
-        if (PermissionHelper.checkPostNotificationsPermission(this,
+        // Y-SYNC: a rotation does not need to re-check the permission or
+        // reschedule the worker, both were done when the app started.
+        if (savedInstanceState == null
+                && PermissionHelper.checkPostNotificationsPermission(this,
                 PermissionHelper.POST_NOTIFICATIONS_REQUEST_CODE)) {
             // Schedule worker for checking for new streams and creating corresponding notifications
             // if this is enabled by the user.
@@ -245,7 +259,8 @@ public class MainActivity extends AppCompatActivity {
 
         final App app = App.getInstance();
 
-        if (sharedPreferences.getBoolean(app.getString(R.string.update_app_key), true)
+        if (savedInstanceState == null
+                && sharedPreferences.getBoolean(app.getString(R.string.update_app_key), true)
                 && sharedPreferences
                 .getBoolean(app.getString(R.string.update_check_consent_key), true)) {
             // Start the worker which is checking all conditions
@@ -1241,8 +1256,14 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onResume() {
-        // Change the date format to match the selected language on resume
-        Localization.initPrettyTime(Localization.resolvePrettyTime());
+        // Change the date format to match the selected language on resume.
+        // Y-SYNC: only rebuild it when the language actually changed, not on
+        // every resume (building PrettyTime is slow and rotation resumes too).
+        final Locale appLocale = Localization.getAppLocale();
+        if (!appLocale.equals(prettyTimeLocale)) {
+            Localization.initPrettyTime(Localization.resolvePrettyTime());
+            prettyTimeLocale = appLocale;
+        }
         super.onResume();
         updateBottomNavVisibility();
         // Rotation recreates the activity and the sheet state can settle

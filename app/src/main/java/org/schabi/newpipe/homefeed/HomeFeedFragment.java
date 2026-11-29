@@ -14,6 +14,7 @@ import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.recyclerview.widget.SimpleItemAnimator;
 
 import org.schabi.newpipe.BaseFragment;
 import org.schabi.newpipe.NewPipeDatabase;
@@ -29,6 +30,7 @@ import org.schabi.newpipe.util.ThemeHelper;
 import org.schabi.newpipe.util.image.CoilHelper;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -60,11 +62,38 @@ public final class HomeFeedFragment extends BaseFragment {
     private static final long STALE_AFTER_MS = 15 * 60 * 1000L;
     private static final long LOAD_TIMEOUT_SECONDS = 30;
 
-    private final List<HomeFeedItem> items = new ArrayList<>();
-    private final Set<String> seenVideoIds = new HashSet<>();
+    // A watched-state refresh that ran this recently is not repeated by
+    // onResume (a rotation resumes the screen again within moments).
+    private static final long WATCHED_REFRESH_MIN_GAP_MS = 3000L;
+
+    /**
+     * The feed lives for the whole process, not for one fragment instance:
+     * a rotation recreates the activity and with it this fragment, and a
+     * feed that starts from nothing every time meant a spinner and a full
+     * network round (several requests) after every rotation. The client is
+     * kept too, because a continuation token only works with the client
+     * (and discovery state) that issued it.
+     */
+    private static final class FeedState {
+        private final List<HomeFeedItem> items = new ArrayList<>();
+        private final Set<String> seenVideoIds = new HashSet<>();
+        // Watched positions by videoId: {progressSeconds, durationSeconds}.
+        private final Map<String, long[]> watchedStates = new HashMap<>();
+        @Nullable
+        private HomeFeedClient client;
+        @Nullable
+        private String continuationToken;
+        private long lastLoadTimeMs;
+        private long lastWatchedLoadMs;
+    }
+
+    private static final FeedState STATE = new FeedState();
+
+    private final List<HomeFeedItem> items = STATE.items;
+    private final Set<String> seenVideoIds = STATE.seenVideoIds;
     // Watched positions by videoId: {progressSeconds, durationSeconds}.
     // Filled from the local playback-state database, like the other lists.
-    private final Map<String, long[]> watchedStates = new HashMap<>();
+    private final Map<String, long[]> watchedStates = STATE.watchedStates;
     private final CompositeDisposable disposables = new CompositeDisposable();
 
     private FragmentHomeFeedBinding binding;
@@ -72,10 +101,7 @@ public final class HomeFeedFragment extends BaseFragment {
     private HomeFeedClient feedClient;
     private LinearLayoutManager layoutManager;
 
-    @Nullable
-    private String continuationToken;
     private boolean loadingFeed;
-    private long lastLoadTimeMs;
 
     public static HomeFeedFragment newInstance() {
         return new HomeFeedFragment();
@@ -98,12 +124,24 @@ public final class HomeFeedFragment extends BaseFragment {
                               @Nullable final Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         setTitle(getString(R.string.bottom_nav_home));
-        feedClient = new HomeFeedClient(requireContext());
+        if (STATE.client == null) {
+            STATE.client = new HomeFeedClient(requireContext());
+        }
+        feedClient = STATE.client;
 
         adapter = new HomeFeedAdapter();
         layoutManager = new LinearLayoutManager(requireContext());
         binding.homeFeedList.setLayoutManager(layoutManager);
         binding.homeFeedList.setAdapter(adapter);
+        // The list fills its parent, so item changes never resize it, and
+        // a few spare views keep fast flings from re-inflating cards.
+        binding.homeFeedList.setHasFixedSize(true);
+        binding.homeFeedList.setItemViewCacheSize(8);
+        final RecyclerView.ItemAnimator itemAnimator = binding.homeFeedList.getItemAnimator();
+        if (itemAnimator instanceof SimpleItemAnimator) {
+            // Rebinding the watched-progress bars must not flash the cards.
+            ((SimpleItemAnimator) itemAnimator).setSupportsChangeAnimations(false);
+        }
         setupCardSpacing();
         setupRefreshLayout();
         binding.homeFeedList.addOnScrollListener(new RecyclerView.OnScrollListener() {
@@ -131,13 +169,14 @@ public final class HomeFeedFragment extends BaseFragment {
         super.onResume();
         // Coming back from watching a video: refresh the watched-progress
         // bars so the video just watched shows how far it got.
-        if (!items.isEmpty()) {
+        if (!items.isEmpty() && System.currentTimeMillis() - STATE.lastWatchedLoadMs
+                > WATCHED_REFRESH_MIN_GAP_MS) {
             loadWatchedStates();
         }
         // Coming back to a home feed that has gone stale: fetch a fresh
         // first page instead of showing the old one forever.
         if (!items.isEmpty() && !loadingFeed
-                && System.currentTimeMillis() - lastLoadTimeMs > STALE_AFTER_MS) {
+                && System.currentTimeMillis() - STATE.lastLoadTimeMs > STALE_AFTER_MS) {
             refreshFeed();
         }
     }
@@ -154,6 +193,7 @@ public final class HomeFeedFragment extends BaseFragment {
                 || !DependentPreferenceHelper.getPositionsInListsEnabled(requireContext())) {
             return;
         }
+        STATE.lastWatchedLoadMs = System.currentTimeMillis();
         final Context appContext = requireContext().getApplicationContext();
         final List<HomeFeedItem> snapshot = new ArrayList<>(items);
         disposables.add(Single.fromCallable(() -> {
@@ -189,10 +229,28 @@ public final class HomeFeedFragment extends BaseFragment {
                     if (binding == null || adapter == null) {
                         return;
                     }
+                    if (sameWatchedStates(watchedStates, states)) {
+                        // Nothing changed: no rebind, so no needless work
+                        // right after a rotation or a quick back-and-forth.
+                        return;
+                    }
                     watchedStates.clear();
                     watchedStates.putAll(states);
                     adapter.notifyDataSetChanged();
                 }, throwable -> Log.e(TAG, "Could not load watched states", throwable)));
+    }
+
+    private static boolean sameWatchedStates(@NonNull final Map<String, long[]> current,
+                                             @NonNull final Map<String, long[]> loaded) {
+        if (current.size() != loaded.size()) {
+            return false;
+        }
+        for (final Map.Entry<String, long[]> entry : loaded.entrySet()) {
+            if (!Arrays.equals(entry.getValue(), current.get(entry.getKey()))) {
+                return false;
+            }
+        }
+        return true;
     }
 
     @Override
@@ -286,16 +344,21 @@ public final class HomeFeedFragment extends BaseFragment {
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(page -> {
                     loadingFeed = false;
-                    lastLoadTimeMs = System.currentTimeMillis();
+                    STATE.lastLoadTimeMs = System.currentTimeMillis();
                     if (binding == null) {
                         return;
                     }
                     binding.homeFeedLoading.setVisibility(View.GONE);
                     binding.homeFeedRefresh.setRefreshing(false);
+                    if (isRefresh && page.getItems().isEmpty() && !items.isEmpty()) {
+                        // A refresh that came back empty keeps the feed on
+                        // screen instead of wiping it into an error page.
+                        return;
+                    }
                     items.clear();
                     seenVideoIds.clear();
                     watchedStates.clear();
-                    continuationToken = page.getContinuationToken();
+                    STATE.continuationToken = page.getContinuationToken();
                     appendItems(page.getItems());
                     adapter.notifyDataSetChanged();
                     loadWatchedStates();
@@ -321,22 +384,22 @@ public final class HomeFeedFragment extends BaseFragment {
     }
 
     private void loadMore() {
-        if (loadingFeed || items.isEmpty() || continuationToken == null) {
+        if (loadingFeed || items.isEmpty() || STATE.continuationToken == null) {
             return;
         }
         loadingFeed = true;
-        final String token = continuationToken;
+        final String token = STATE.continuationToken;
         disposables.add(Single.fromCallable(() -> feedClient.fetchNextPage(token))
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(page -> {
                     loadingFeed = false;
-                    lastLoadTimeMs = System.currentTimeMillis();
+                    STATE.lastLoadTimeMs = System.currentTimeMillis();
                     if (binding == null) {
                         return;
                     }
                     final int added = appendItems(page.getItems());
-                    continuationToken = page.getContinuationToken();
+                    STATE.continuationToken = page.getContinuationToken();
                     loadWatchedStates();
                     if (added > 0) {
                         final int trimmed = trimOldItems();
@@ -400,6 +463,18 @@ public final class HomeFeedFragment extends BaseFragment {
 
     private final class HomeFeedAdapter
             extends RecyclerView.Adapter<HomeFeedAdapter.HomeCardViewHolder> {
+
+        HomeFeedAdapter() {
+            // Stable ids let RecyclerView keep and reuse the same card views
+            // when the whole list is replaced or rebound.
+            setHasStableIds(true);
+        }
+
+        @Override
+        public long getItemId(final int position) {
+            final String videoId = items.get(position).getVideoId();
+            return videoId != null ? videoId.hashCode() : position;
+        }
 
         @NonNull
         @Override

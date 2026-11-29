@@ -23,9 +23,11 @@ import eightbitlab.com.blurview.BlurController;
  *
  * <p>The blur itself is an iterative box blur: three horizontal +
  * vertical box passes approximate a Gaussian. It works in place on the
- * given bitmap, keeps no state between calls (all buffers are
- * per-call), and honours the radius passed by the controller, clamped
- * to the range the sliding window supports.
+ * given bitmap, keeps only two reusable pixel buffers between calls
+ * (the blur runs on every frame, and allocating them each time caused
+ * constant garbage collection and stutter), and honours the radius
+ * passed by the controller, clamped to the range the sliding window
+ * supports.
  */
 public final class StackBlurAlgorithm implements BlurAlgorithm {
 
@@ -35,14 +37,23 @@ public final class StackBlurAlgorithm implements BlurAlgorithm {
     // Upper bound for the sliding window radius.
     private static final int MAX_RADIUS = 254;
 
+    // Reused between calls; the blur only ever runs on the main thread.
+    private int[] pixelBuffer;
+    private int[] scratchBuffer;
+
     @Override
     public Bitmap blur(@NonNull final Bitmap bitmap, final float blurRadius) {
         final int width = bitmap.getWidth();
         final int height = bitmap.getHeight();
         final int radius = Math.max(1, Math.min(MAX_RADIUS, Math.round(blurRadius)));
-        final int[] pixels = new int[width * height];
+        final int size = width * height;
+        if (pixelBuffer == null || pixelBuffer.length < size) {
+            pixelBuffer = new int[size];
+            scratchBuffer = new int[size];
+        }
+        final int[] pixels = pixelBuffer;
+        final int[] scratch = scratchBuffer;
         bitmap.getPixels(pixels, 0, width, 0, 0, width, height);
-        final int[] scratch = new int[pixels.length];
         for (int pass = 0; pass < BOX_PASSES; pass++) {
             boxBlurHorizontal(pixels, scratch, width, height, radius);
             boxBlurVertical(scratch, pixels, width, height, radius);
@@ -53,7 +64,8 @@ public final class StackBlurAlgorithm implements BlurAlgorithm {
 
     @Override
     public void destroy() {
-        // No resources are held between calls: all buffers are per-call.
+        pixelBuffer = null;
+        scratchBuffer = null;
     }
 
     @Override

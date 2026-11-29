@@ -23,6 +23,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
@@ -134,6 +138,19 @@ public final class HomeFeedClient {
     private static final int DISCOVERY_TOPICS_PER_PAGE = 3;
     private static final int DISCOVERY_MAX_FIRST_PAGE_ROUNDS = 3;
     private static final String DISCOVERY_TOKEN = "ysync-discovery-feed";
+    // Once a first page had to be assembled from discovery searches, the
+    // real routes (two requests that came back empty) are not retried on
+    // every pull-to-refresh, only after this long: it saved the user two
+    // dead round trips on every refresh.
+    private static final long REAL_ROUTE_RETRY_MS = 10 * 60 * 1000L;
+    // The topics of one discovery round are searched in parallel instead
+    // of one after another.
+    private static final ExecutorService DISCOVERY_EXECUTOR =
+            Executors.newCachedThreadPool(runnable -> {
+                final Thread thread = new Thread(runnable, "home-discovery");
+                thread.setDaemon(true);
+                return thread;
+            });
 
     private final Context appContext;
     private final Map<String, String> sessionCookies = new LinkedHashMap<>();
@@ -142,7 +159,7 @@ public final class HomeFeedClient {
     private String clientVersion = FALLBACK_CLIENT_VERSION;
 
     @Nullable
-    private String visitorData;
+    private volatile String visitorData;
     private boolean sessionStarted;
     private boolean sessionWarmedUp;
     private boolean feedFromAndroid;
@@ -154,9 +171,10 @@ public final class HomeFeedClient {
     private FeedPage bootstrappedPage;
     @Nullable
     private String bootstrapDetail;
-    private int lastHttpCode = -1;
+    private volatile int lastHttpCode = -1;
     @Nullable
-    private String lastFailureDetail;
+    private volatile String lastFailureDetail;
+    private long lastDiscoveryFeedMs;
 
     /**
      * Creates a client whose anonymous session is persisted in the
@@ -217,7 +235,7 @@ public final class HomeFeedClient {
      * anonymous searches (the discovery fallback) instead.
      */
     @NonNull
-    public FeedPage fetchFirstPage() throws IOException {
+    public synchronized FeedPage fetchFirstPage() throws IOException {
         // Every first page starts over: the real routes are tried first
         // (an aged session may receive real recommendations by now), and
         // the discovery fallback state is rebuilt from scratch.
@@ -231,8 +249,26 @@ public final class HomeFeedClient {
         bootstrappedPage = null;
         if (candidate != null && !candidate.getItems().isEmpty()) {
             feedFromAndroid = false;
+            lastDiscoveryFeedMs = 0;
             lastFailureDetail = bootstrapDetail;
             return candidate;
+        }
+        if (lastDiscoveryFeedMs > 0
+                && System.currentTimeMillis() - lastDiscoveryFeedMs < REAL_ROUTE_RETRY_MS) {
+            // The real routes were empty a moment ago: go straight to the
+            // discovery feed instead of paying for two dead requests again.
+            lastFailureDetail = bootstrapDetail
+                    + "; real routes skipped (discovery feed in use)";
+            final FeedPage quickPage = fetchDiscoveryFirstPage(
+                    new FeedPage(new ArrayList<>(), null));
+            if (!quickPage.getItems().isEmpty()) {
+                return quickPage;
+            }
+            // Discovery came back empty too: try the real routes after all.
+            feedFromDiscovery = false;
+            discoveryTopics.clear();
+            discoverySeenIds.clear();
+            discoveryCursor = 0;
         }
         lastHttpCode = -1;
         final FeedPage page;
@@ -249,11 +285,13 @@ public final class HomeFeedClient {
                 + ", visitor=" + (visitorData != null ? "yes" : "no");
         if (!page.getItems().isEmpty()) {
             feedFromAndroid = false;
+            lastDiscoveryFeedMs = 0;
             lastFailureDetail = webDetail;
             return page;
         }
         final FeedPage androidPage = fetchFirstPageFromAndroid(page, webDetail);
         if (!androidPage.getItems().isEmpty()) {
+            lastDiscoveryFeedMs = 0;
             return androidPage;
         }
         return fetchDiscoveryFirstPage(androidPage);
@@ -338,6 +376,7 @@ public final class HomeFeedClient {
             return emptyPage;
         }
         feedFromDiscovery = true;
+        lastDiscoveryFeedMs = System.currentTimeMillis();
         return discoveryPage;
     }
 
@@ -365,21 +404,23 @@ public final class HomeFeedClient {
             discoveryCursor = 0;
         }
         final List<List<HomeFeedItem>> perTopicItems = new ArrayList<>();
-        int fetched = 0;
         int scanned = 0;
-        while (fetched < DISCOVERY_TOPICS_PER_PAGE
+        while (perTopicItems.size() < DISCOVERY_TOPICS_PER_PAGE
                 && scanned < discoveryTopics.size()) {
-            final DiscoveryTopic topic = discoveryTopics.get(discoveryCursor);
-            discoveryCursor = (discoveryCursor + 1) % discoveryTopics.size();
-            scanned++;
-            if (topic.exhausted) {
-                continue;
+            // Pick the next batch of live topics and search them all at
+            // once. A topic that fails is dropped and does not count, so
+            // the outer loop simply picks replacements for it.
+            final List<DiscoveryTopic> batch = new ArrayList<>();
+            while (perTopicItems.size() + batch.size() < DISCOVERY_TOPICS_PER_PAGE
+                    && scanned < discoveryTopics.size()) {
+                final DiscoveryTopic topic = discoveryTopics.get(discoveryCursor);
+                discoveryCursor = (discoveryCursor + 1) % discoveryTopics.size();
+                scanned++;
+                if (!topic.exhausted) {
+                    batch.add(topic);
+                }
             }
-            final List<HomeFeedItem> topicItems = fetchDiscoveryTopicPage(topic);
-            if (topicItems != null) {
-                perTopicItems.add(topicItems);
-                fetched++;
-            }
+            perTopicItems.addAll(fetchDiscoveryTopicsParallel(batch));
         }
         if (perTopicItems.isEmpty()) {
             return null;
@@ -400,6 +441,42 @@ public final class HomeFeedClient {
         }
         return new FeedPage(items,
                 hasDiscoveryTopicsLeft() ? DISCOVERY_TOKEN : null);
+    }
+
+    /**
+     * Searches the given discovery topics at the same time and returns
+     * the item lists of those that succeeded, in the order of the batch.
+     * A single topic is fetched on the calling thread.
+     */
+    @NonNull
+    private List<List<HomeFeedItem>> fetchDiscoveryTopicsParallel(
+            @NonNull final List<DiscoveryTopic> batch) {
+        final List<List<HomeFeedItem>> results = new ArrayList<>();
+        if (batch.size() == 1) {
+            final List<HomeFeedItem> only = fetchDiscoveryTopicPage(batch.get(0));
+            if (only != null) {
+                results.add(only);
+            }
+            return results;
+        }
+        final List<Future<List<HomeFeedItem>>> futures = new ArrayList<>();
+        for (final DiscoveryTopic topic : batch) {
+            futures.add(DISCOVERY_EXECUTOR.submit(() -> fetchDiscoveryTopicPage(topic)));
+        }
+        for (final Future<List<HomeFeedItem>> future : futures) {
+            try {
+                final List<HomeFeedItem> topicItems = future.get();
+                if (topicItems != null) {
+                    results.add(topicItems);
+                }
+            } catch (final InterruptedException e) {
+                Thread.currentThread().interrupt();
+                break;
+            } catch (final ExecutionException e) {
+                Log.w(TAG, "Discovery topic fetch failed", e);
+            }
+        }
+        return results;
     }
 
     /**
@@ -458,7 +535,8 @@ public final class HomeFeedClient {
      * rotation are advanced instead, each with its own token.
      */
     @NonNull
-    public FeedPage fetchNextPage(@NonNull final String continuationToken) throws IOException {
+    public synchronized FeedPage fetchNextPage(@NonNull final String continuationToken)
+            throws IOException {
         ensureSession();
         if (feedFromDiscovery) {
             final FeedPage page = fetchDiscoveryPage();
@@ -512,7 +590,9 @@ public final class HomeFeedClient {
         sessionStarted = true;
         final HomeSession stored = HomeSession.load(appContext);
         if (!stored.isEmpty()) {
-            sessionCookies.putAll(stored.getCookies());
+            synchronized (sessionCookies) {
+                sessionCookies.putAll(stored.getCookies());
+            }
             if (visitorData == null) {
                 visitorData = stored.getVisitorData();
             }
@@ -574,7 +654,11 @@ public final class HomeFeedClient {
      * continues where it left off on the next app start.
      */
     private void persistSession() {
-        HomeSession.store(appContext, sessionCookies, visitorData, clientVersion);
+        final Map<String, String> snapshot;
+        synchronized (sessionCookies) {
+            snapshot = new LinkedHashMap<>(sessionCookies);
+        }
+        HomeSession.store(appContext, snapshot, visitorData, clientVersion);
     }
 
     /**
@@ -605,16 +689,18 @@ public final class HomeFeedClient {
      */
     private void absorbCookies(@NonNull final Response response) {
         boolean changed = false;
-        for (final String header : response.headers("Set-Cookie")) {
-            final int semicolon = header.indexOf(';');
-            final String pair = (semicolon < 0 ? header : header.substring(0, semicolon))
-                    .trim();
-            final int equals = pair.indexOf('=');
-            if (equals > 0) {
-                final String name = pair.substring(0, equals).trim();
-                final String value = pair.substring(equals + 1).trim();
-                if (!value.equals(sessionCookies.put(name, value))) {
-                    changed = true;
+        synchronized (sessionCookies) {
+            for (final String header : response.headers("Set-Cookie")) {
+                final int semicolon = header.indexOf(';');
+                final String pair = (semicolon < 0 ? header : header.substring(0, semicolon))
+                        .trim();
+                final int equals = pair.indexOf('=');
+                if (equals > 0) {
+                    final String name = pair.substring(0, equals).trim();
+                    final String value = pair.substring(equals + 1).trim();
+                    if (!value.equals(sessionCookies.put(name, value))) {
+                        changed = true;
+                    }
                 }
             }
         }
@@ -625,17 +711,19 @@ public final class HomeFeedClient {
 
     @Nullable
     private String cookieHeader() {
-        if (sessionCookies.isEmpty()) {
-            return null;
-        }
-        final StringBuilder builder = new StringBuilder();
-        for (final Map.Entry<String, String> entry : sessionCookies.entrySet()) {
-            if (builder.length() > 0) {
-                builder.append("; ");
+        synchronized (sessionCookies) {
+            if (sessionCookies.isEmpty()) {
+                return null;
             }
-            builder.append(entry.getKey()).append('=').append(entry.getValue());
+            final StringBuilder builder = new StringBuilder();
+            for (final Map.Entry<String, String> entry : sessionCookies.entrySet()) {
+                if (builder.length() > 0) {
+                    builder.append("; ");
+                }
+                builder.append(entry.getKey()).append('=').append(entry.getValue());
+            }
+            return builder.toString();
         }
-        return builder.toString();
     }
 
     /**
