@@ -64,7 +64,7 @@
     <!-- Miscellaneous -->
     <dimen name="popup_default_width">180dp</dimen>
     <dimen name="popup_minimum_width">150dp</dimen>
-    <dimen name="comment_item_avatar_right_margin">9dp</dimen>
+    <dimen name="comment_item_avatar_right_margin">12dp</dimen>
 
     <!-- Video Item Detail View Dimensions-->
     <!-- Text Size -->
@@ -127,8 +127,8 @@
     <dimen name="file_picker_items_text_size">14sp</dimen>
 
     <!-- Text Size -->
-    <dimen name="comment_item_title_text_size">12sp</dimen>
-    <dimen name="comment_item_content_text_size">12sp</dimen>
+    <dimen name="comment_item_title_text_size">13sp</dimen>
+    <dimen name="comment_item_content_text_size">14sp</dimen>
 
     <!-- Feed Groups dimensions-->
 

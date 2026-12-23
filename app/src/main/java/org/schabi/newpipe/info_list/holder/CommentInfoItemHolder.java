@@ -128,8 +128,6 @@ public class CommentInfoItemHolder extends InfoItemHolder {
         repliesButton.setVisibility(hasReplies ? View.VISIBLE : View.GONE);
         repliesButton.setText(hasReplies
                 ? Localization.replyCount(itemBuilder.getContext(), item.getReplyCount()) : "");
-        ((RelativeLayout.LayoutParams) itemThumbsUpView.getLayoutParams()).topMargin =
-                hasReplies ? 0 : DeviceUtils.dpToPx(6, itemBuilder.getContext());
 
 
         // setup comment content and click listeners to expand/ellipsize it
@@ -208,31 +206,58 @@ public class CommentInfoItemHolder extends InfoItemHolder {
                 .subscribe(page -> {
                     inlineRepliesContainer.removeAllViews();
                     for (final CommentsInfoItem reply : page.getItems()) {
-                        final TextView name = new TextView(itemBuilder.getContext());
-                        name.setText(Localization.concatenateStrings(
-                                Localization.localizeUserName(reply.getUploaderName()),
-                                Localization.relativeTimeOrTextual(itemBuilder.getContext(),
-                                        reply.getUploadDate(),
-                                        reply.getTextualUploadDate())));
-                        name.setTextSize(12);
-                        name.setPadding(0, 14, 0, 2);
-                        inlineRepliesContainer.addView(name);
-                        final TextView body = new TextView(itemBuilder.getContext());
-                        body.setText(androidx.core.text.HtmlCompat.fromHtml(
-                                reply.getCommentText().content(),
-                                androidx.core.text.HtmlCompat.FROM_HTML_MODE_LEGACY));
-                        body.setTextSize(14);
-                        inlineRepliesContainer.addView(body);
-                        final TextView likes = new TextView(itemBuilder.getContext());
-                        likes.setText(Localization.likeCount(itemBuilder.getContext(),
-                                reply.getLikeCount()));
-                        likes.setTextSize(12);
-                        inlineRepliesContainer.addView(likes);
+                        addReplyRow(reply);
                     }
                 }, error -> {
                     inlineRepliesContainer.removeAllViews();
                     repliesLoaded = false;
                 });
+    }
+
+    /** DOJU: one reply with a small avatar, like YouTube. */
+    private void addReplyRow(@NonNull final CommentsInfoItem reply) {
+        final android.content.Context context = itemBuilder.getContext();
+        final LinearLayout row = new LinearLayout(context);
+        row.setPadding(0, DeviceUtils.dpToPx(12, context), 0, 0);
+
+        final com.google.android.material.imageview.ShapeableImageView avatar =
+                new com.google.android.material.imageview.ShapeableImageView(context);
+        avatar.setShapeAppearanceModel(avatar.getShapeAppearanceModel().toBuilder()
+                .setAllCornerSizes(DeviceUtils.dpToPx(12, context))
+                .build());
+        final LinearLayout.LayoutParams avatarParams = new LinearLayout.LayoutParams(
+                DeviceUtils.dpToPx(24, context), DeviceUtils.dpToPx(24, context));
+        avatarParams.setMarginEnd(DeviceUtils.dpToPx(10, context));
+        row.addView(avatar, avatarParams);
+        CoilHelper.INSTANCE.loadAvatar(avatar, reply.getUploaderAvatars());
+
+        final LinearLayout column = new LinearLayout(context);
+        column.setOrientation(LinearLayout.VERTICAL);
+        row.addView(column, new LinearLayout.LayoutParams(
+                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+
+        final TextView name = new TextView(context);
+        name.setText(Localization.concatenateStrings(
+                Localization.localizeUserName(reply.getUploaderName()),
+                Localization.relativeTimeOrTextual(context,
+                        reply.getUploadDate(), reply.getTextualUploadDate())));
+        name.setTextSize(12);
+        column.addView(name);
+
+        final TextView body = new TextView(context);
+        body.setText(androidx.core.text.HtmlCompat.fromHtml(
+                reply.getCommentText().content(),
+                androidx.core.text.HtmlCompat.FROM_HTML_MODE_LEGACY));
+        body.setTextSize(14);
+        body.setTextColor(itemContentView.getTextColors());
+        column.addView(body);
+
+        final TextView likes = new TextView(context);
+        likes.setText("\uD83D\uDC4D " + Localization.likeCount(context, reply.getLikeCount()));
+        likes.setTextSize(12);
+        column.addView(likes);
+
+        inlineRepliesContainer.addView(row);
     }
 
     private void allowLinkFocus() {

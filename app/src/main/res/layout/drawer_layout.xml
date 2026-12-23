@@ -2,9 +2,14 @@
 <com.google.android.material.navigation.NavigationView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/navigation"
-    android:layout_width="wrap_content"
+    android:layout_width="300dp"
     android:layout_height="match_parent"
     android:layout_gravity="start"
-    android:background="?android:attr/windowBackground"
+    android:background="@drawable/doju_drawer_bg"
     android:orientation="vertical"
-    app:headerLayout="@layout/drawer_header" />
+    app:headerLayout="@layout/drawer_header"
+    app:itemBackground="@drawable/doju_drawer_item"
+    app:itemHorizontalPadding="26dp"
+    app:itemIconPadding="20dp"
+    app:itemIconTint="?android:attr/textColorPrimary"
+    app:itemTextColor="?android:attr/textColorPrimary" />

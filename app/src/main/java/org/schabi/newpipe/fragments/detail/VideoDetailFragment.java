@@ -12,7 +12,6 @@ import static org.schabi.newpipe.util.ExtractorHelper.showMetaInfoInTextView;
 import static org.schabi.newpipe.util.ListHelper.getUrlAndNonTorrentStreams;
 import static org.schabi.newpipe.util.NavigationHelper.openPlayQueue;
 
-import android.animation.ValueAnimator;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.BroadcastReceiver;
@@ -24,7 +23,6 @@ import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
 import android.database.ContentObserver;
 import android.graphics.Color;
-import android.graphics.Rect;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -33,7 +31,6 @@ import android.os.Looper;
 import android.provider.Settings;
 import android.util.DisplayMetrics;
 import android.util.Log;
-import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
@@ -43,7 +40,6 @@ import android.view.ViewOutlineProvider;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
 import android.view.WindowManager;
-import android.view.animation.DecelerateInterpolator;
 import android.widget.FrameLayout;
 import android.widget.RelativeLayout;
 import android.widget.Toast;
@@ -1029,7 +1025,10 @@ public final class VideoDetailFragment
         for (int i = 0; i < tabIcons.size(); ++i) {
             final TabLayout.Tab tab = binding.tabLayout.getTabAt(i);
             if (tab != null) {
-                tab.setIcon(tabIcons.get(i));
+                final int description = tabContentDescriptions.get(i);
+                // DOJU: words instead of icons, like YouTube.
+                tab.setText(description == R.string.related_items_tab_description
+                        ? R.string.exo_controls_next_description : description);
                 tab.setContentDescription(tabContentDescriptions.get(i));
             }
         }
@@ -1129,31 +1128,7 @@ public final class VideoDetailFragment
             // hide tab layout if there is only one tab or if the view pager is also hidden
             binding.tabLayout.setVisibility(View.GONE);
         } else {
-            // call `post()` to be sure `viewPager.getHitRect()`
-            // is up to date and not being currently recomputed
-            binding.tabLayout.post(() -> {
-                final var activity = getActivity();
-                if (activity != null) {
-                    final Rect pagerHitRect = new Rect();
-                    binding.viewPager.getHitRect(pagerHitRect);
-
-                    final int height = DeviceUtils.getWindowHeight(activity.getWindowManager());
-                    final int viewPagerVisibleHeight = height - pagerHitRect.top;
-                    // see TabLayout.DEFAULT_HEIGHT, which is equal to 48dp
-                    final float tabLayoutHeight = TypedValue.applyDimension(
-                            TypedValue.COMPLEX_UNIT_DIP, 48, getResources().getDisplayMetrics());
-
-                    if (viewPagerVisibleHeight > tabLayoutHeight * 2) {
-                        // no translation at all when viewPagerVisibleHeight > tabLayout.height * 3
-                        binding.tabLayout.setTranslationY(
-                                Math.max(0, tabLayoutHeight * 3 - viewPagerVisibleHeight));
-                        binding.tabLayout.setVisibility(View.VISIBLE);
-                    } else {
-                        // view pager is not visible enough
-                        binding.tabLayout.setVisibility(View.GONE);
-                    }
-                }
-            });
+            binding.tabLayout.setVisibility(View.VISIBLE);
         }
     }
 
@@ -2102,19 +2077,8 @@ public final class VideoDetailFragment
      * */
     @Override
     public void onMoreOptionsLongClicked() {
-        final CoordinatorLayout.LayoutParams params =
-                (CoordinatorLayout.LayoutParams) binding.appBarLayout.getLayoutParams();
-        final AppBarLayout.Behavior behavior = (AppBarLayout.Behavior) params.getBehavior();
-        final ValueAnimator valueAnimator = ValueAnimator
-                .ofInt(0, -binding.playerPlaceholder.getHeight());
-        valueAnimator.setInterpolator(new DecelerateInterpolator());
-        valueAnimator.addUpdateListener(animation -> {
-            behavior.setTopAndBottomOffset((int) animation.getAnimatedValue());
-            binding.appBarLayout.requestLayout();
-        });
-        valueAnimator.setInterpolator(new DecelerateInterpolator());
-        valueAnimator.setDuration(500);
-        valueAnimator.start();
+        // DOJU: the video is outside the app bar now, so just scroll the info away.
+        binding.appBarLayout.setExpanded(false, true);
     }
 
     /*//////////////////////////////////////////////////////////////////////////
@@ -2745,6 +2709,7 @@ public final class VideoDetailFragment
                     case BottomSheetBehavior.STATE_EXPANDED:
                         binding.detailContentRootLayout.setVisibility(View.VISIBLE);
                         binding.viewPager.setVisibility(View.VISIBLE);
+                        updateTabLayoutVisibility();
                         moveFocusToMainFragment(false);
                         manageSpaceAtTheBottom(false);
 
@@ -2775,6 +2740,7 @@ public final class VideoDetailFragment
                         }
                         binding.detailContentRootLayout.setVisibility(View.INVISIBLE);
                         binding.viewPager.setVisibility(View.INVISIBLE);
+                        updateTabLayoutVisibility();
                         moveFocusToMainFragment(true);
                         manageSpaceAtTheBottom(false);
 
@@ -2893,9 +2859,6 @@ public final class VideoDetailFragment
             cardParams.rightMargin = sideMargin;
             binding.overlayCard.setLayoutParams(cardParams);
         }
-        // These numbers are not special. They just do a cool transition
-        behavior.setTopAndBottomOffset(
-                (int) (-binding.detailThumbnailImageView.getHeight() * 2 * (1 - slideOffset) / 3));
         appBar.requestLayout();
     }
 

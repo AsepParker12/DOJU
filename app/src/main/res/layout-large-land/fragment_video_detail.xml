@@ -611,6 +611,7 @@
                 app:tabBackground="?attr/windowBackground"
                 app:tabGravity="fill"
                 app:tabIconTint="?attr/colorAccent"
+                app:tabTextAppearance="@style/DojuTabText"
                 app:tabIndicatorGravity="top" />
 
         </org.schabi.newpipe.views.FocusAwareCoordinator>
