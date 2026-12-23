@@ -481,7 +481,7 @@ public class MainActivity extends AppCompatActivity {
         }
         if (fragment instanceof ShortsFragment) {
             // Shorts keeps its controls above the floating bar.
-            view.setBackgroundColor(Color.BLACK);
+            view.setBackgroundColor(ThemeHelper.resolveColorFromAttr(this, R.attr.windowBackground));
             view.setPadding(0, 0, 0, bottomNavInsetPx());
             return;
         }
