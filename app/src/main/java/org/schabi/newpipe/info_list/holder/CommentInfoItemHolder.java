@@ -219,7 +219,7 @@ public class CommentInfoItemHolder extends InfoItemHolder {
                         inlineRepliesContainer.addView(name);
                         final TextView body = new TextView(itemBuilder.getContext());
                         body.setText(androidx.core.text.HtmlCompat.fromHtml(
-                                reply.getCommentText(),
+                                reply.getCommentText().getContent(),
                                 androidx.core.text.HtmlCompat.FROM_HTML_MODE_LEGACY));
                         body.setTextSize(14);
                         inlineRepliesContainer.addView(body);
