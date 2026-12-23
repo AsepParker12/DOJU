@@ -255,6 +255,51 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
         ));
         binding.switchMute.setOnClickListener(makeOnClickListener(player::toggleMute));
 
+        // DOJU: YouTube-style settings sheet over the player.
+        binding.settingsButton.setOnClickListener(makeOnClickListener(() -> {
+            binding.sheetQualityValue.setText(binding.qualityTextView.getText());
+            binding.sheetSpeedValue.setText(binding.playbackSpeed.getText());
+            binding.sheetCaptionsValue.setText(binding.captionTextView.getText());
+            binding.sheetAudioTrackValue.setText(binding.audioTrackTextView.getText());
+            binding.settingsSheetScrim.setVisibility(View.VISIBLE);
+        }));
+        binding.captionButton.setOnClickListener(
+                makeOnClickListener(this::onCaptionClicked));
+        binding.settingsSheetScrim.setOnClickListener(v ->
+                binding.settingsSheetScrim.setVisibility(View.GONE));
+        binding.settingsSheet.setOnClickListener(v -> { });
+        binding.sheetQuality.setOnClickListener(v -> {
+            binding.settingsSheetScrim.setVisibility(View.GONE);
+            onQualityClicked();
+        });
+        binding.sheetSpeed.setOnClickListener(v -> {
+            binding.settingsSheetScrim.setVisibility(View.GONE);
+            onPlaybackSpeedClicked();
+        });
+        binding.sheetCaptions.setOnClickListener(v -> {
+            binding.settingsSheetScrim.setVisibility(View.GONE);
+            onCaptionClicked();
+        });
+        binding.sheetAudioTrack.setOnClickListener(v -> {
+            binding.settingsSheetScrim.setVisibility(View.GONE);
+            onAudioTracksClicked();
+        });
+        binding.sheetLock.setOnClickListener(v -> {
+            binding.settingsSheetScrim.setVisibility(View.GONE);
+            hideControls(0, 0);
+            binding.lockOverlay.setVisibility(View.VISIBLE);
+        });
+        binding.unlockButton.setOnClickListener(v -> {
+            binding.lockOverlay.setVisibility(View.GONE);
+            showControlsThenHide();
+        });
+        binding.sheetBackground.setOnClickListener(v -> {
+            binding.settingsSheetScrim.setVisibility(View.GONE);
+            if (player.getPlayQueue() != null) {
+                NavigationHelper.playOnBackgroundPlayer(context, player.getPlayQueue(), true);
+            }
+        });
+
         ViewCompat.setOnApplyWindowInsetsListener(binding.itemsListPanel, (view, windowInsets) -> {
             final Insets cutout = windowInsets.getInsets(WindowInsetsCompat.Type.displayCutout());
             if (!cutout.equals(Insets.NONE)) {
