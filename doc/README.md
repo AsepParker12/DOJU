@@ -1,8 +1,8 @@
-# Y-SYNC
+# DOJU
 
 **Your YouTube, premium-style — free and open source.**
 
-Y-SYNC is a lightweight YouTube client for Android. Watch videos and
+DOJU is a lightweight YouTube client for Android. Watch videos and
 **live streams while they are on air** (not just replays), with the
 features that are normally locked behind a paywall:
 
@@ -18,9 +18,9 @@ Also supports SoundCloud, media.ccc.de, PeerTube and Bandcamp.
 
 ## Download
 
-Get the latest APK from the [Releases](https://github.com/AsepParker12/Y-SYNC/releases) page.
+Get the latest APK from the [Releases](https://github.com/AsepParker12/DOJU/releases) page.
 
 ## License
 
-Y-SYNC is free software licensed under the **GNU General Public License v3.0**.
+DOJU is free software licensed under the **GNU General Public License v3.0**.
 See the [LICENSE](LICENSE) file for the full license text.
