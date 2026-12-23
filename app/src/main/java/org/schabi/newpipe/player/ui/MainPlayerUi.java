@@ -103,7 +103,7 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
     // fullscreen player
     private ItemTouchHelper itemTouchHelper;
 
-    // Y-SYNC: notified when the player renders a frame (see
+    // DOJU: notified when the player renders a frame (see
     // VideoDetailFragment's mini player, which only reveals the reparented
     // video surface once a frame has actually been rendered into it).
     @Nullable
@@ -120,7 +120,7 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
     }
 
     /**
-     * Y-SYNC: registers a callback for {@link #onRenderedFirstFrame()},
+     * DOJU: registers a callback for {@link #onRenderedFirstFrame()},
      * replacing any previously registered one. Used by the detail fragment
      * to learn when the video surface has actually rendered a frame.
      */

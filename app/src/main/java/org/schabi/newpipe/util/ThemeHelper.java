@@ -261,8 +261,9 @@ public final class ThemeHelper {
     }
 
     private static String getSelectedThemeKey(final Context context) {
-        // Y-SYNC: only system themes exist — always follow the device day/night setting.
-        return context.getString(R.string.auto_device_theme_key);
+        // DOJU: the pink light look from the reference is the app's identity,
+        // so DOJU always uses the light theme. The player stays black.
+        return context.getString(R.string.light_theme_key);
     }
 
     private static String getSelectedNightThemeKey(final Context context) {
@@ -377,7 +378,7 @@ public final class ThemeHelper {
             if (useGrid) {
                 result = ItemViewMode.GRID;
             } else {
-                // Y-SYNC: Auto means big YouTube-style cards in portrait
+                // DOJU: Auto means big YouTube-style cards in portrait
                 // (upstream resolved this to the small LIST rows).
                 result = ItemViewMode.CARD;
             }

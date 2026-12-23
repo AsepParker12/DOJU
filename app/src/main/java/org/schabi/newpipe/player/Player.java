@@ -317,7 +317,7 @@ public final class Player implements PlaybackListener, Listener {
                         R.string.always_use_exoplayer_set_output_surface_workaround_key), false)
                 ? new CustomRenderersFactory(context) : new DefaultRenderersFactory(context);
 
-        // Y-SYNC: always allow ExoPlayer to fall back to the next decoder
+        // DOJU: always allow ExoPlayer to fall back to the next decoder
         // when the preferred one cannot be configured (MediaCodec
         // CodecException in native_configure). Without it a single bad
         // hardware decoder ended playback with "unrecoverable player error".
@@ -1569,7 +1569,7 @@ public final class Player implements PlaybackListener, Listener {
 
         saveStreamProgressState();
         boolean isCatchableException = false;
-        // Y-SYNC: decoder errors never raise the error notification (see below).
+        // DOJU: decoder errors never raise the error notification (see below).
         boolean suppressNotification = false;
 
         switch (error.errorCode) {
@@ -1608,7 +1608,7 @@ public final class Player implements PlaybackListener, Listener {
             case ERROR_CODE_DECODER_INIT_FAILED:
             case ERROR_CODE_DECODER_QUERY_FAILED:
             case ERROR_CODE_DECODING_FAILED:
-                // Y-SYNC: these are device decoder hiccups the user can do
+                // DOJU: these are device decoder hiccups the user can do
                 // nothing about and that usually clear on the next try, so
                 // they never pop the "unrecoverable player error" report.
                 suppressNotification = true;

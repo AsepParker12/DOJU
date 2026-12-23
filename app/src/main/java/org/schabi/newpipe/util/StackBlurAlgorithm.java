@@ -9,7 +9,7 @@ import eightbitlab.com.blurview.BlurAlgorithm;
 import eightbitlab.com.blurview.BlurController;
 
 /**
- * Y-SYNC: a bitmap-path {@link BlurAlgorithm} for the floating bars.
+ * DOJU: a bitmap-path {@link BlurAlgorithm} for the floating bars.
  *
  * <p>BlurView's own RenderEffectBlur renders through a RenderNode
  * ({@code canvas.drawRenderNode}), whose playback comes out empty or

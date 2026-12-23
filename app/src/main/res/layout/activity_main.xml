@@ -17,7 +17,7 @@
             layout="@layout/toolbar_layout"
             android:id="@+id/toolbar_layout"/>
 
-        <!-- Y-SYNC: the frame carries the pill geometry (margins,
+        <!-- DOJU: the frame carries the pill geometry (margins,
              elevation, outline/clip — set up in MainActivity) and a solid
              fallback background in the existing card colour family, so if
              the BlurView inside momentarily has no valid frame the bar
@@ -51,7 +51,7 @@
                     app:itemIconTint="@color/glass_nav_item_color"
                     app:itemRippleColor="@color/glass_ripple"
                     app:itemTextColor="@color/glass_nav_item_color"
-                    app:labelVisibilityMode="labeled"
+                    app:labelVisibilityMode="unlabeled"
                     app:menu="@menu/bottom_nav_menu" />
 
             </eightbitlab.com.blurview.BlurView>

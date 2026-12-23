@@ -153,7 +153,7 @@ public class MainActivity extends AppCompatActivity {
     private static final int ORDER = 0;
     public static final String KEY_IS_IN_BACKGROUND = "is_in_background";
 
-    // Y-SYNC: things that only have to happen once per process. A rotation
+    // DOJU: things that only have to happen once per process. A rotation
     // recreates the activity, and redoing them every time made it stall.
     private static boolean webViewPreloaded;
     @Nullable
@@ -179,7 +179,7 @@ public class MainActivity extends AppCompatActivity {
         // Fixes text color turning black in dark/black mode:
         // https://github.com/TeamNewPipe/NewPipe/issues/12016
         // For further reference see: https://issuetracker.google.com/issues/37124582
-        // Y-SYNC: creating a WebView is slow, so a recreated activity (rotation)
+        // DOJU: creating a WebView is slow, so a recreated activity (rotation)
         // skips it once the process has already done it for a first activity.
         if (DeviceUtils.supportsWebView()
                 && !(savedInstanceState != null && webViewPreloaded)) {
@@ -195,7 +195,7 @@ public class MainActivity extends AppCompatActivity {
 
         super.onCreate(savedInstanceState);
 
-        // Y-SYNC: personal access gate \u2014 ask for the access code once per install.
+        // DOJU: personal access gate \u2014 ask for the access code once per install.
         if (!AccessGate.INSTANCE.isUnlocked(this)) {
             startActivity(new Intent(this, LockActivity.class));
             finish();
@@ -228,7 +228,7 @@ public class MainActivity extends AppCompatActivity {
         }
         openMiniPlayerUponPlayerStarted();
 
-        // Y-SYNC: a rotation does not need to re-check the permission or
+        // DOJU: a rotation does not need to re-check the permission or
         // reschedule the worker, both were done when the app started.
         if (savedInstanceState == null
                 && PermissionHelper.checkPostNotificationsPermission(this,
@@ -283,7 +283,7 @@ public class MainActivity extends AppCompatActivity {
         Log.d(TAG, "App moved to background");
     }
     /*//////////////////////////////////////////////////////////////////////////
-    // Bottom navigation (Y-SYNC: floating glass bar, YouTube-style)
+    // Bottom navigation (DOJU: floating glass bar, YouTube-style)
     //////////////////////////////////////////////////////////////////////////*/
 
     private void setupBottomNav() {
@@ -295,14 +295,14 @@ public class MainActivity extends AppCompatActivity {
         }
         mainBinding.bottomNav.setOnItemSelectedListener(this::onBottomNavItemSelected);
         mainBinding.bottomNav.setOnItemReselectedListener(item -> {
-            // Y-SYNC: tapping Menu while it is already checked must still open the drawer.
+            // DOJU: tapping Menu while it is already checked must still open the drawer.
             if (item.getItemId() == R.id.nav_menu) {
                 mainBinding.getRoot().openDrawer(drawerLayoutBinding.navigation);
             }
         });
         getSupportFragmentManager().addOnBackStackChangedListener(
                 this::updateBottomNavVisibility);
-        // Y-SYNC: after a rotation the activity is recreated and the
+        // DOJU: after a rotation the activity is recreated and the
         // player fragment in fragment_player_holder is restored
         // asynchronously; while it is missing, updateBottomNavVisibility
         // cannot see a fullscreen player and shows the bar over the
@@ -346,19 +346,19 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /*//////////////////////////////////////////////////////////////////////////
-    // Top bar (Y-SYNC: real liquid glass — content scrolls behind and blurs)
+    // Top bar (DOJU: real liquid glass — content scrolls behind and blurs)
     //////////////////////////////////////////////////////////////////////////*/
 
     private final WeakHashMap<View, Boolean> topGlassPaddedViews = new WeakHashMap<>();
 
-    // Y-SYNC: guarded blur setup state (see ensureTopBlurSetup). The
+    // DOJU: guarded blur setup state (see ensureTopBlurSetup). The
     // recorded size is the wrapper frame's size at the last setupWith.
     private boolean topBlurReady;
     private int topBlurSetupWidth;
     private int topBlurSetupHeight;
 
     /**
-     * Y-SYNC: runs the top bar's setupWith exactly once per wrapper size.
+     * DOJU: runs the top bar's setupWith exactly once per wrapper size.
      * A setup at measured size 0 (what the old post()-deferred call still
      * hit: post() on an unattached view runs at attach time, before the
      * first layout) puts BlurView's controller into its zero-size branch
@@ -395,7 +395,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void setupTopGlass() {
-        // Y-SYNC: the top bar floats like the bottom bar — pill outline.
+        // DOJU: the top bar floats like the bottom bar — pill outline.
         // The outline/clip live on the wrapping frame (which also carries
         // the solid fallback background), not on the BlurView itself.
         final View topBarFrame = toolbarLayoutBinding.getRoot();
@@ -407,7 +407,7 @@ public class MainActivity extends AppCompatActivity {
             }
         });
         topBarFrame.setClipToOutline(true);
-        // Y-SYNC: guarded first-frame blur setup (see ensureTopBlurSetup):
+        // DOJU: guarded first-frame blur setup (see ensureTopBlurSetup):
         // try right away, again at the first drawn frame (when the frame
         // definitely has its real size), and again whenever the frame's
         // size actually changes afterwards. Visibility flips never change
@@ -524,7 +524,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * Y-SYNC: adds the floating top bar's height as extra top padding to a
+     * DOJU: adds the floating top bar's height as extra top padding to a
      * view, exactly once per view instance (views are guarded by
      * {@link #topGlassPaddedViews}, so recreated views get their own inset
      * and surviving ones are never padded twice).
@@ -596,11 +596,11 @@ public class MainActivity extends AppCompatActivity {
         return null;
     }
 
-    // Y-SYNC: whether the top bar currently shows its solid (non-glass) style.
+    // DOJU: whether the top bar currently shows its solid (non-glass) style.
     private boolean topBarSolid;
 
     /**
-     * Y-SYNC: on the comment replies screen the floating glass pill looks
+     * DOJU: on the comment replies screen the floating glass pill looks
      * broken: its near-white tint washes out the (always light) toolbar
      * title and back arrow over the dark comment list. Give the bar a solid
      * theme background there instead — the comments list already gets a top
@@ -647,14 +647,14 @@ public class MainActivity extends AppCompatActivity {
         toolbarLayoutBinding.toolbar.setNavigationIcon(tinted);
     }
 
-    // Y-SYNC: guarded blur setup state (see ensureBottomBlurSetup). The
+    // DOJU: guarded blur setup state (see ensureBottomBlurSetup). The
     // recorded size is the wrapper frame's size at the last setupWith.
     private boolean bottomBlurReady;
     private int bottomBlurSetupWidth;
     private int bottomBlurSetupHeight;
 
     /**
-     * Y-SYNC: runs the bottom bar's setupWith exactly once per wrapper
+     * DOJU: runs the bottom bar's setupWith exactly once per wrapper
      * size — the twin of {@link #ensureTopBlurSetup()}; see its javadoc
      * for why a size-0 setup leaves the bar plain until a video
      * round-trip revives it.
@@ -678,7 +678,7 @@ public class MainActivity extends AppCompatActivity {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
             return;
         }
-        // Y-SYNC: the pill outline/clip live on the wrapping frame (which
+        // DOJU: the pill outline/clip live on the wrapping frame (which
         // also carries the solid fallback background), not on the BlurView.
         final float radiusPx = 32 * getResources().getDisplayMetrics().density;
         mainBinding.bottomBlurFrame.setOutlineProvider(new ViewOutlineProvider() {
@@ -688,7 +688,7 @@ public class MainActivity extends AppCompatActivity {
             }
         });
         mainBinding.bottomBlurFrame.setClipToOutline(true);
-        // Y-SYNC: guarded first-frame blur setup (see ensureTopBlurSetup):
+        // DOJU: guarded first-frame blur setup (see ensureTopBlurSetup):
         // try right away, again at the first drawn frame, and again
         // whenever the frame's size actually changes afterwards.
         final View bottomBarFrame = mainBinding.bottomBlurFrame;
@@ -729,7 +729,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void hideToolbarHamburger() {
-        // Y-SYNC: the drawer is opened from the bottom bar's Menu tab instead.
+        // DOJU: the drawer is opened from the bottom bar's Menu tab instead.
         if (toggle != null) {
             toggle.setDrawerIndicatorEnabled(false);
         }
@@ -761,7 +761,7 @@ public class MainActivity extends AppCompatActivity {
                 NavigationHelper.openFeedFragment(fm);
             }
         } else if (itemId == R.id.nav_live) {
-            // Y-SYNC: the third tab is the Live kiosk (Subscriptions moved
+            // DOJU: the third tab is the Live kiosk (Subscriptions moved
             // to the drawer). Same destination the drawer's Live entry
             // opens; already being on it is not a reselection-worthy
             // reason to reload it.
@@ -789,7 +789,7 @@ public class MainActivity extends AppCompatActivity {
     // because the sheet starts out COLLAPSED with peekHeight 0 (no player).
     private float playerSlideOffset = -1f;
 
-    // Y-SYNC: true while the player sheet's peek height is temporarily set
+    // DOJU: true while the player sheet's peek height is temporarily set
     // to 0 because the Shorts feed is showing (see updateBottomNavVisibility).
     private boolean shortsSheetSuppressed;
 
@@ -819,7 +819,7 @@ public class MainActivity extends AppCompatActivity {
         final BottomSheetBehavior<?> behavior =
                 BottomSheetBehavior.from(mainBinding.fragmentPlayerHolder);
         final int sheetState = behavior.getState();
-        // Y-SYNC: the sheet starts out COLLAPSED with peekHeight 0 and no player
+        // DOJU: the sheet starts out COLLAPSED with peekHeight 0 and no player
         // fragment attached — that is NOT a playing video. A player only counts
         // when one really exists (fragment attached or a real peek height set)
         // and the sheet is not hidden. (v1.6.0 trusted the state alone, so the
@@ -828,7 +828,7 @@ public class MainActivity extends AppCompatActivity {
                 && (getSupportFragmentManager()
                         .findFragmentById(R.id.fragment_player_holder) != null
                         || behavior.getPeekHeight() > 0);
-        // Y-SYNC: while the Shorts feed is showing, the mini player strip
+        // DOJU: while the Shorts feed is showing, the mini player strip
         // must not overlay its bottom. STATE_HIDDEN cannot be used for
         // this: VideoDetailFragment treats it as "close the player" and
         // stops the playback service. Collapsing with a zero peek height
@@ -857,7 +857,7 @@ public class MainActivity extends AppCompatActivity {
         final boolean fullscreen = playerFragment instanceof VideoDetailFragment
                 && ((VideoDetailFragment) playerFragment).isFullscreen();
         final boolean show = topLevel && !playerExpanded && !fullscreen;
-        // Y-SYNC: hide with INVISIBLE, never GONE, and only write the
+        // DOJU: hide with INVISIBLE, never GONE, and only write the
         // visibility when it actually changes. A GONE/VISIBLE flip changes
         // the bar's size, which reallocates the blur bitmap and forces the
         // BlurView's render node to re-record — on this GPU class that
@@ -868,7 +868,7 @@ public class MainActivity extends AppCompatActivity {
         if (mainBinding.bottomBlurFrame.getVisibility() != barVisibility) {
             mainBinding.bottomBlurFrame.setVisibility(barVisibility);
         }
-        // Y-SYNC: stack the mini player above the floating bar instead of
+        // DOJU: stack the mini player above the floating bar instead of
         // letting it cover the bar — lift the sheet by the bar's footprint
         // plus a visible gap, easing the lift away as the player expands.
         final float density = getResources().getDisplayMetrics().density;
@@ -891,7 +891,7 @@ public class MainActivity extends AppCompatActivity {
                 bottomPadding += behavior.getPeekHeight();
             }
         }
-        // Y-SYNC: single owner for the holder's bottom padding. While a
+        // DOJU: single owner for the holder's bottom padding. While a
         // player fragment is attached, VideoDetailFragment owns this
         // padding via manageSpaceAtTheBottom(); both sides writing it
         // (as before) made the result depend on which event landed last,
@@ -908,7 +908,7 @@ public class MainActivity extends AppCompatActivity {
                 && "live".equals(((KioskFragment) current).getKioskId())) {
             mainBinding.bottomNav.getMenu().findItem(R.id.nav_live).setChecked(true);
         } else if (current instanceof SubscriptionFragment) {
-            // Y-SYNC: Subscriptions is a drawer destination now and has no
+            // DOJU: Subscriptions is a drawer destination now and has no
             // bottom bar item. Clear the checked state instead of leaving
             // a stale tab selected: a still-checked tab would swallow the
             // user's next tap on it as a reselection and go nowhere.
@@ -918,7 +918,7 @@ public class MainActivity extends AppCompatActivity {
         } else if (current instanceof BookmarkFragment) {
             mainBinding.bottomNav.getMenu().findItem(R.id.nav_bookmarks).setChecked(true);
         }
-        // Y-SYNC: Shorts is full-bleed, like in the YouTube app: hide the
+        // DOJU: Shorts is full-bleed, like in the YouTube app: hide the
         // floating top bar entirely while the Shorts feed is showing (as a
         // solid black pill it just covered the video) and restore it on
         // every other screen. Back navigation keeps working via the
@@ -937,7 +937,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * Y-SYNC: delayed re-check after onResume (see onResume). By the time
+     * DOJU: delayed re-check after onResume (see onResume). By the time
      * it runs, a recreated activity has its fragments restored: re-read
      * the player sheet's settled state (rotation could have left
      * playerSlideOffset stale — MainActivity initialised it from the XML
@@ -1016,7 +1016,7 @@ public class MainActivity extends AppCompatActivity {
         drawerLayoutBinding.navigation.getMenu()
                 .add(R.id.menu_tabs_group, ITEM_ID_HISTORY, ORDER, R.string.action_history)
                 .setIcon(R.drawable.ic_history);
-        // Y-SYNC: Shorts feed (YouTube only), in the drawer so the 5-tab
+        // DOJU: Shorts feed (YouTube only), in the drawer so the 5-tab
         // bottom bar stays untouched.
         if (ServiceHelper.getSelectedServiceId(this) == 0) {
             drawerLayoutBinding.navigation.getMenu()
@@ -1257,7 +1257,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         // Change the date format to match the selected language on resume.
-        // Y-SYNC: only rebuild it when the language actually changed, not on
+        // DOJU: only rebuild it when the language actually changed, not on
         // every resume (building PrettyTime is slow and rotation resumes too).
         final Locale appLocale = Localization.getAppLocale();
         if (!appLocale.equals(prettyTimeLocale)) {

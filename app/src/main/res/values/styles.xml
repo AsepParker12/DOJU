@@ -17,12 +17,12 @@
 
     <!-- Base Theme -->
     <style name="Base.V21" parent="Theme.AppCompat.DayNight.NoActionBar">
-        <item name="actionColor">@color/white</item>
+        <item name="actionColor">@color/doju_ink</item>
         <item name="floatingActionButtonStyle">@style/FloatingActionButtonTheme</item>
         <item name="popupMenuStyle">@style/GlassPopupMenu</item>
         <item name="android:popupMenuStyle">@style/GlassPopupMenu</item>
         <item name="listPopupWindowStyle">@style/GlassPopupMenu</item>
-        <item name="toolbarSearchColor">@color/white</item>
+        <item name="toolbarSearchColor">@color/doju_ink</item>
         <item name="colorControlActivated">?attr/colorPrimary</item>
     </style>
     <style name="Base" parent="Base.V21"/>

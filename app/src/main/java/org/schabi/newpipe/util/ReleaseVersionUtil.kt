@@ -11,7 +11,7 @@ import org.schabi.newpipe.error.ErrorUtil.Companion.createNotification
 import org.schabi.newpipe.error.UserAction
 
 object ReleaseVersionUtil {
-    // Public key of the certificate that is used in Y-SYNC release versions
+    // Public key of the certificate that is used in DOJU release versions
     private const val RELEASE_CERT_PUBLIC_KEY_SHA256 =
         "7efb4b5334a8abed78bb643edfc6ac4d38aaf616c810fbebfaeaef57dc360ce9"
 

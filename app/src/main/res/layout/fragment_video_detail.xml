@@ -604,7 +604,7 @@
         android:layout_height="match_parent"
         android:alpha="0.9">
 
-        <!-- Y-SYNC: the mini player is a bounded card (not a full-height
+        <!-- DOJU: the mini player is a bounded card (not a full-height
              overlay): it carries the surface color, rounded corners and
              shadow, and hosts the live video surface while collapsed. -->
         <RelativeLayout
@@ -626,7 +626,7 @@
             android:scaleType="fitCenter"
             tools:ignore="ContentDescription" />
 
-        <!-- Y-SYNC: while collapsed, the player's live video surface is
+        <!-- DOJU: while collapsed, the player's live video surface is
              reparented into this 16:9 box (see VideoDetailFragment). -->
         <FrameLayout
             android:id="@+id/overlay_video_container"

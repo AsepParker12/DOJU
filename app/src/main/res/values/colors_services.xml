@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- YouTube -->
-    <color name="light_youtube_primary_color">#FFFFFF</color>
-    <color name="light_youtube_accent_color">#7C3AED</color>
+    <color name="light_youtube_primary_color">#FFF5F8</color>
+    <color name="light_youtube_accent_color">#E84393</color>
 
-    <color name="dark_youtube_primary_color">#121212</color>
-    <color name="dark_youtube_accent_color">#A78BFA</color>
+    <color name="dark_youtube_primary_color">#1B1118</color>
+    <color name="dark_youtube_accent_color">#FF7AB8</color>
 
     <!-- SoundCloud -->
     <color name="light_soundcloud_primary_color">#f57c00</color>

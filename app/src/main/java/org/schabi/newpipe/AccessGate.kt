@@ -5,12 +5,12 @@ import java.security.MessageDigest
 import java.util.Locale
 
 /**
- * Y-SYNC personal access gate. The app unlocks once per install with an
+ * DOJU personal access gate. The app unlocks once per install with an
  * access code (owner code or guest code). Only SHA-256 hashes of the codes
  * are kept here; the plain codes are never stored in the app or the repo.
  */
 object AccessGate {
-    private const val PREFS = "ysync_access"
+    private const val PREFS = "doju_access"
     private const val KEY_UNLOCKED = "unlocked"
 
     private val ACCEPTED_HASHES = setOf(

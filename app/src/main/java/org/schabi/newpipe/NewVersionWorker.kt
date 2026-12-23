@@ -128,7 +128,7 @@ class NewVersionWorker(
         try {
             val newpipeVersionInfo = JsonParser.`object`()
                 .from(response.responseBody()).getObject("flavors")
-                .getObject("ysync")
+                .getObject("doju")
 
             val versionName = newpipeVersionInfo.getString("version")
             val versionCode = newpipeVersionInfo.getInt("version_code")
@@ -159,7 +159,7 @@ class NewVersionWorker(
     companion object {
         private val DEBUG = MainActivity.DEBUG
         private val TAG = NewVersionWorker::class.java.simpleName
-        private const val NEWPIPE_API_URL = "https://raw.githubusercontent.com/AsepParker12/Y-SYNC/main/update/data.json"
+        private const val NEWPIPE_API_URL = "https://raw.githubusercontent.com/AsepParker12/DOJU/main/update/data.json"
         private const val IS_MANUAL = "isManual"
 
         /**

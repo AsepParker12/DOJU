@@ -17,8 +17,8 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="20dp"
-        android:text="Y-SYNC"
-        android:textColor="#FFFFFF"
+        android:text="@string/app_name"
+        android:textColor="#1D1420"
         android:textSize="28sp"
         android:textStyle="bold" />
 
@@ -28,7 +28,7 @@
         android:layout_marginTop="8dp"
         android:gravity="center"
         android:text="@string/lock_subtitle"
-        android:textColor="#B8B3C7"
+        android:textColor="#8A6B7C"
         android:textSize="15sp" />
 
     <EditText
@@ -42,8 +42,8 @@
         android:inputType="textPassword"
         android:maxLines="1"
         android:textAlignment="center"
-        android:textColor="#FFFFFF"
-        android:textColorHint="#8A8499"
+        android:textColor="#1D1420"
+        android:textColorHint="#B08CA0"
         android:textSize="18sp" />
 
     <TextView
@@ -63,6 +63,6 @@
         android:layout_marginTop="20dp"
         android:backgroundTint="@color/ysync_lock_button_bg"
         android:text="@string/lock_button"
-        android:textColor="#111111"
+        android:textColor="#F7F3E3"
         android:textSize="16sp" />
 </LinearLayout>

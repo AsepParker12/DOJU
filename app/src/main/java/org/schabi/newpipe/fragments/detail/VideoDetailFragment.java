@@ -328,7 +328,7 @@ public final class VideoDetailFragment
     public void onCreate(final Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // Y-SYNC: restore the player sheet's last stable state from our
+        // DOJU: restore the player sheet's last stable state from our
         // own saved key (see onSaveInstanceState), so setupBottomPlayer()
         // re-applies the state the sheet actually had before a rotation
         // instead of the EXPANDED field default.
@@ -370,7 +370,7 @@ public final class VideoDetailFragment
     @Override
     public void onSaveInstanceState(@NonNull final Bundle outState) {
         super.onSaveInstanceState(outState);
-        // Y-SYNC: persist the player sheet's last stable state under our
+        // DOJU: persist the player sheet's last stable state under our
         // own key, so it is guaranteed to survive recreation (rotation)
         // and setupBottomPlayer() can re-apply it — a collapsed mini
         // player must not come back EXPANDED.
@@ -464,7 +464,7 @@ public final class VideoDetailFragment
 
     @Override
     public void onDestroyView() {
-        // Y-SYNC: never leave the video surface behind in the mini player
+        // DOJU: never leave the video surface behind in the mini player
         // card: the player UI outlives this view (e.g. on rotation) and
         // would lose its surface view with the destroyed hierarchy.
         detachSurfaceFromMiniPlayer();
@@ -660,7 +660,7 @@ public final class VideoDetailFragment
         pageAdapter = new TabAdapter(getChildFragmentManager());
         binding.viewPager.setAdapter(pageAdapter);
         binding.tabLayout.setupWithViewPager(binding.viewPager);
-        // Y-SYNC: keep the video on top while the live chat tab is
+        // DOJU: keep the video on top while the live chat tab is
         // selected (see updateChatVideoPin).
         binding.viewPager.addOnPageChangeListener(new ViewPager.SimpleOnPageChangeListener() {
             @Override
@@ -995,7 +995,7 @@ public final class VideoDetailFragment
         }
         // the page adapter now contains tabs: show the tab layout
         updateTabLayoutVisibility();
-        // Y-SYNC: a rebuild does not always change the selected page (so
+        // DOJU: a rebuild does not always change the selected page (so
         // no page-selected callback fires) — e.g. navigating from a
         // livestream to a normal video keeps position 0 while the chat
         // tab disappears. Re-evaluate the chat video expansion explicitly.
@@ -1067,7 +1067,7 @@ public final class VideoDetailFragment
     }
 
     /**
-     * Y-SYNC: while the live chat tab is selected, the video stays on
+     * DOJU: while the live chat tab is selected, the video stays on
      * top and the chat scrolls beneath it (YouTube behaviour). Expanding
      * the app bar once is all it takes: the chat list has nested
      * scrolling disabled (see LiveChatFragment), so scrolling it never
@@ -1421,7 +1421,7 @@ public final class VideoDetailFragment
                         binding.playerPlaceholder.addView(playerUi.getBinding().getRoot());
                     }
                     playerUi.setupVideoSurfaceIfNeeded();
-                    // Y-SYNC: if the sheet is collapsed, the surface belongs
+                    // DOJU: if the sheet is collapsed, the surface belongs
                     // in the mini player card; if a new stream has no visible
                     // surface, the mini player falls back to the thumbnail.
                     syncMiniPlayerSurface();
@@ -2461,11 +2461,11 @@ public final class VideoDetailFragment
                 newBottomPadding);
     }
 
-    // Y-SYNC: corner radius of the floating mini player card, in pixels;
+    // DOJU: corner radius of the floating mini player card, in pixels;
     // interpolated in setOverlayLook while the sheet slides.
     private float miniCardRadiusPx;
 
-    // Y-SYNC: while the sheet is collapsed, the player's live video surface
+    // DOJU: while the sheet is collapsed, the player's live video surface
     // is reparented into the mini player card (see attachSurfaceToMiniPlayer).
     // These fields remember where it belongs in the player UI so it can be
     // put back exactly (same parent, same index, same layout params).
@@ -2476,7 +2476,7 @@ public final class VideoDetailFragment
     @Nullable
     private ExpandableSurfaceView miniPlayerSurfaceView;
 
-    // Y-SYNC: whether the current stream has rendered at least one frame
+    // DOJU: whether the current stream has rendered at least one frame
     // since the surface was moved into the mini player. Until then the
     // mini player keeps showing the thumbnail: a surface whose buffer was
     // never written (e.g. playback paused before the first frame) shows
@@ -2484,7 +2484,7 @@ public final class VideoDetailFragment
     private boolean miniPlayerFrameRendered;
 
     /**
-     * Y-SYNC: the collapsed mini player is a floating card — a bounded view
+     * DOJU: the collapsed mini player is a floating card — a bounded view
      * (overlay_card) with rounded corners clipped via an outline provider;
      * margins, radius and shadow are interpolated in setOverlayLook (full
      * float when collapsed, flush full-width when expanded).
@@ -2501,7 +2501,7 @@ public final class VideoDetailFragment
     }
 
     /**
-     * Y-SYNC: moves the player's live video surface into the mini player
+     * DOJU: moves the player's live video surface into the mini player
      * card, so the collapsed player shows the actually playing video (like
      * YouTube's mini player) instead of a static thumbnail.
      *
@@ -2544,7 +2544,7 @@ public final class VideoDetailFragment
     }
 
     /**
-     * Y-SYNC: called by the main player UI when the player renders a
+     * DOJU: called by the main player UI when the player renders a
      * frame. If the video surface currently sits in the mini player, this
      * is the moment it may replace the thumbnail.
      */
@@ -2556,7 +2556,7 @@ public final class VideoDetailFragment
     }
 
     /**
-     * Y-SYNC: swaps the mini player's thumbnail for the live video surface
+     * DOJU: swaps the mini player's thumbnail for the live video surface
      * (which was reparented into the — still hidden — video container by
      * {@link #attachSurfaceToMiniPlayer()}) and shifts the metadata right
      * to make room for the wider video box.
@@ -2580,7 +2580,7 @@ public final class VideoDetailFragment
     }
 
     /**
-     * Y-SYNC: puts the video surface back into the player UI, at the exact
+     * DOJU: puts the video surface back into the player UI, at the exact
      * position it was taken from, and restores the thumbnail-based mini
      * player look. Counterpart of {@link #attachSurfaceToMiniPlayer()}.
      */
@@ -2622,7 +2622,7 @@ public final class VideoDetailFragment
     }
 
     /**
-     * Y-SYNC: keeps the video surface in the place matching the current
+     * DOJU: keeps the video surface in the place matching the current
      * sheet state: inside the mini player card while collapsed, inside the
      * player UI otherwise. Called whenever the player view is (re)added, so
      * a stream change while collapsed (e.g. an audio-only next video) swaps
@@ -2684,7 +2684,7 @@ public final class VideoDetailFragment
 
         final FrameLayout bottomSheetLayout = activity.findViewById(R.id.fragment_player_holder);
         bottomSheetBehavior = BottomSheetBehavior.from(bottomSheetLayout);
-        // Y-SYNC: apply the (possibly restored) stable state deferred.
+        // DOJU: apply the (possibly restored) stable state deferred.
         // BottomSheetBehavior restores its own saved state when the view
         // hierarchy state is restored, which lands after initListeners —
         // setting the state synchronously here races that restore, and
@@ -2720,7 +2720,7 @@ public final class VideoDetailFragment
                         moveFocusToMainFragment(true);
                         manageSpaceAtTheBottom(true);
 
-                        // Y-SYNC: give the surface back before tearing down.
+                        // DOJU: give the surface back before tearing down.
                         detachSurfaceFromMiniPlayer();
                         bottomSheetBehavior.setPeekHeight(0);
                         cleanUp();
@@ -2733,7 +2733,7 @@ public final class VideoDetailFragment
                         // Disable click because overlay buttons located on top of buttons
                         // from the player
                         setOverlayElementsClickable(false);
-                        // Y-SYNC: the video belongs to the full player again.
+                        // DOJU: the video belongs to the full player again.
                         detachSurfaceFromMiniPlayer();
                         hideSystemUiIfNeeded();
                         // Conditions when the player should be expanded to fullscreen
@@ -2759,13 +2759,13 @@ public final class VideoDetailFragment
                             player.UIs().get(MainPlayerUi.class)
                                     .ifPresent(MainPlayerUi::closeItemsList);
                         }
-                        // Y-SYNC: show the live video in the mini player.
+                        // DOJU: show the live video in the mini player.
                         attachSurfaceToMiniPlayer();
                         setOverlayLook(binding.appBarLayout, behavior, 0);
                         break;
                     case BottomSheetBehavior.STATE_DRAGGING:
                     case BottomSheetBehavior.STATE_SETTLING:
-                        // Y-SYNC: when the user starts pulling the mini player
+                        // DOJU: when the user starts pulling the mini player
                         // up, move the video surface back to the full player
                         // right away, so the expanding area shows the video
                         // during the gesture instead of a black placeholder.
@@ -2792,7 +2792,7 @@ public final class VideoDetailFragment
 
             @Override
             public void onSlide(@NonNull final View bottomSheet, final float slideOffset) {
-                // Y-SYNC: past this point the sheet is clearly heading for
+                // DOJU: past this point the sheet is clearly heading for
                 // the expanded state: the video must be back in the full
                 // player (no-op while it already is there).
                 if (slideOffset > 0.35f) {
@@ -2849,7 +2849,7 @@ public final class VideoDetailFragment
             return;
         }
         binding.overlayLayout.setAlpha(Math.min(MAX_OVERLAY_ALPHA, 1 - slideOffset));
-        // Y-SYNC: float the mini player card — full float when collapsed,
+        // DOJU: float the mini player card — full float when collapsed,
         // flush full-width while expanding.
         final float floatT = Math.max(0f, Math.min(1f, 1 - slideOffset));
         final float density = getResources().getDisplayMetrics().density;

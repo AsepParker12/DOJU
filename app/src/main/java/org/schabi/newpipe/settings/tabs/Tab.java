@@ -338,7 +338,7 @@ public abstract class Tab {
 
         @Override
         public String getTabName(final Context context) {
-            // Y-SYNC: the YouTube "live" kiosk tab is the home tab and shows
+            // DOJU: the YouTube "live" kiosk tab is the home tab and shows
             // the generic home feed, so it carries the home name, not "Live".
             if (isYoutubeLiveKiosk()) {
                 return context.getString(R.string.bottom_nav_home);
@@ -360,7 +360,7 @@ public abstract class Tab {
 
         @Override
         public Fragment getFragment(final Context context) throws ExtractionException {
-            // Y-SYNC: the home tab shows YouTube's generic home feed instead
+            // DOJU: the home tab shows YouTube's generic home feed instead
             // of only livestreams. The Live kiosk page itself is unchanged
             // and stays reachable from the drawer's kiosk section, which
             // opens KioskFragment directly.

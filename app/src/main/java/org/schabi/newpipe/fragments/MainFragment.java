@@ -189,7 +189,7 @@ public class MainFragment extends BaseFragment implements TabLayout.OnTabSelecte
         tabsList.clear();
         tabsList.addAll(tabsManager.getTabs());
 
-        // Y-SYNC: Feed, Subscriptions and Bookmarks live in the floating bottom
+        // DOJU: Feed, Subscriptions and Bookmarks live in the floating bottom
         // navigation bar, so the home pager only hosts the remaining tabs.
         final List<Tab> pagerTabs = new ArrayList<>();
         for (final Tab tab : tabsList) {

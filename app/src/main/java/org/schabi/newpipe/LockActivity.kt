@@ -9,7 +9,7 @@ import android.widget.EditText
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 
-/** Y-SYNC: one-time access code screen shown before MainActivity. */
+/** DOJU: one-time access code screen shown before MainActivity. */
 class LockActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {

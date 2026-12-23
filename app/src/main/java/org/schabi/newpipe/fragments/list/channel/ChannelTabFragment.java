@@ -201,7 +201,7 @@ public class ChannelTabFragment extends BaseListInfoFragment<InfoItem, ChannelTa
     }
 
     /*//////////////////////////////////////////////////////////////////////////
-    // Y-SYNC: channel Shorts open in the swipe feed
+    // DOJU: channel Shorts open in the swipe feed
     //////////////////////////////////////////////////////////////////////////*/
 
     @Override
