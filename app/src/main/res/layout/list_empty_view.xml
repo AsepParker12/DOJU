@@ -7,18 +7,17 @@
     android:minHeight="128dp"
     android:orientation="vertical">
 
-    <org.schabi.newpipe.views.NewPipeTextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="¯\\_(ツ)_/¯"
-        android:textAppearance="?android:attr/textAppearanceLarge"
-        tools:ignore="HardcodedText" />
+    <ImageView
+        android:layout_width="110dp"
+        android:layout_height="26dp"
+        android:contentDescription="@null"
+        android:src="@drawable/doju_wordmark" />
 
     <org.schabi.newpipe.views.NewPipeTextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
-        android:layout_marginTop="6dp"
+        android:layout_marginTop="14dp"
         android:gravity="center"
         android:paddingHorizontal="16dp"
         android:text="@string/empty_list_subtitle" />
