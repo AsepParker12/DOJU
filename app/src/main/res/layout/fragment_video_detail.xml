@@ -23,8 +23,7 @@
 
             <org.schabi.newpipe.views.CustomCollapsingToolbarLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:layout_scrollFlags="scroll">
+                android:layout_height="wrap_content">
 
                 <!-- THUMBNAIL -->
                 <FrameLayout
@@ -690,6 +689,7 @@
 
             <ImageButton
                 android:id="@+id/overlay_play_queue_button"
+                android:visibility="gone"
                 android:layout_width="40dp"
                 android:layout_height="match_parent"
                 android:background="?attr/selectableItemBackground"

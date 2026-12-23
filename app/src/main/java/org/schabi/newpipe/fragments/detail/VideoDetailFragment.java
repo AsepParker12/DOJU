@@ -2743,6 +2743,8 @@ public final class VideoDetailFragment
                         cleanUp();
                         break;
                     case BottomSheetBehavior.STATE_EXPANDED:
+                        binding.detailContentRootLayout.setVisibility(View.VISIBLE);
+                        binding.viewPager.setVisibility(View.VISIBLE);
                         moveFocusToMainFragment(false);
                         manageSpaceAtTheBottom(false);
 
@@ -2765,6 +2767,10 @@ public final class VideoDetailFragment
                         setOverlayLook(binding.appBarLayout, behavior, 1);
                         break;
                     case BottomSheetBehavior.STATE_COLLAPSED:
+                        // DOJU: hide detail content so the title does not
+                        // peek out behind the bottom navigation bar.
+                        binding.detailContentRootLayout.setVisibility(View.INVISIBLE);
+                        binding.viewPager.setVisibility(View.INVISIBLE);
                         moveFocusToMainFragment(true);
                         manageSpaceAtTheBottom(false);
 
@@ -2836,7 +2842,8 @@ public final class VideoDetailFragment
                         || player.getPlayQueue().isEmpty();
         if (binding != null) {
             // binding is null when rotating the device...
-            binding.overlayPlayQueueButton.setVisibility(
+            binding.overlayPlayQueueButton.setVisibility(View.GONE); // DOJU: hidden, title gets the room
+            if (false) binding.overlayPlayQueueButton.setVisibility(
                     isPlayQueueEmpty ? View.GONE : View.VISIBLE);
         }
     }

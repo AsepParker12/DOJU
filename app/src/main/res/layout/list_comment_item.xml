@@ -101,4 +101,14 @@
         android:minHeight="0dp"
         tools:text="543 replies" />
 
+    <LinearLayout
+        android:id="@+id/inline_replies_container"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@+id/replies_button"
+        android:layout_marginStart="54dp"
+        android:layout_marginTop="4dp"
+        android:orientation="vertical"
+        android:visibility="gone" />
+
 </RelativeLayout>

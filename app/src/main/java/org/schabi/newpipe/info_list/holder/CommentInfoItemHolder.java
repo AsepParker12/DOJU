@@ -12,6 +12,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
 
@@ -25,6 +26,7 @@ import org.schabi.newpipe.info_list.InfoItemBuilder;
 import org.schabi.newpipe.local.history.HistoryRecordManager;
 import org.schabi.newpipe.util.DeviceUtils;
 import org.schabi.newpipe.util.Localization;
+import org.schabi.newpipe.util.ExtractorHelper;
 import org.schabi.newpipe.util.NavigationHelper;
 import org.schabi.newpipe.util.external_communication.ShareUtils;
 import org.schabi.newpipe.util.image.CoilHelper;
@@ -46,6 +48,8 @@ public class CommentInfoItemHolder extends InfoItemHolder {
     private final ImageView itemHeartView;
     private final ImageView itemPinnedView;
     private final Button repliesButton;
+    private final LinearLayout inlineRepliesContainer;
+    private boolean repliesLoaded;
 
     @NonNull
     private final TextEllipsizer textEllipsizer;
@@ -63,6 +67,7 @@ public class CommentInfoItemHolder extends InfoItemHolder {
         itemHeartView = itemView.findViewById(R.id.detail_heart_image_view);
         itemPinnedView = itemView.findViewById(R.id.detail_pinned_view);
         repliesButton = itemView.findViewById(R.id.replies_button);
+        inlineRepliesContainer = itemView.findViewById(R.id.inline_replies_container);
 
         commentHorizontalPadding = (int) infoItemBuilder.getContext()
                 .getResources().getDimension(R.dimen.comments_horizontal_padding);
@@ -115,6 +120,9 @@ public class CommentInfoItemHolder extends InfoItemHolder {
 
         itemHeartView.setVisibility(item.isHeartedByUploader() ? View.VISIBLE : View.GONE);
 
+        repliesLoaded = false;
+        inlineRepliesContainer.removeAllViews();
+        inlineRepliesContainer.setVisibility(View.GONE);
         final boolean hasReplies = item.getReplies() != null;
         repliesButton.setOnClickListener(hasReplies ? v -> openCommentReplies(item) : null);
         repliesButton.setVisibility(hasReplies ? View.VISIBLE : View.GONE);
@@ -178,8 +186,53 @@ public class CommentInfoItemHolder extends InfoItemHolder {
     }
 
     private void openCommentReplies(@NonNull final CommentsInfoItem item) {
-        NavigationHelper.openCommentRepliesFragment((FragmentActivity) itemBuilder.getContext(),
-                item);
+        // DOJU: replies expand inline under the comment, no new screen,
+        // so back never lands on an error snackbar.
+        if (inlineRepliesContainer.getVisibility() == View.VISIBLE) {
+            inlineRepliesContainer.setVisibility(View.GONE);
+            return;
+        }
+        inlineRepliesContainer.setVisibility(View.VISIBLE);
+        if (repliesLoaded) {
+            return;
+        }
+        repliesLoaded = true;
+        final TextView loading = new TextView(itemBuilder.getContext());
+        loading.setText("...");
+        inlineRepliesContainer.addView(loading);
+        ExtractorHelper.getMoreCommentItems(item.getServiceId(), item.getUrl(),
+                        item.getReplies())
+                .subscribeOn(io.reactivex.rxjava3.schedulers.Schedulers.io())
+                .observeOn(io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
+                        .mainThread())
+                .subscribe(page -> {
+                    inlineRepliesContainer.removeAllViews();
+                    for (final CommentsInfoItem reply : page.getItems()) {
+                        final TextView name = new TextView(itemBuilder.getContext());
+                        name.setText(Localization.concatenateStrings(
+                                Localization.localizeUserName(reply.getUploaderName()),
+                                Localization.relativeTimeOrTextual(itemBuilder.getContext(),
+                                        reply.getUploadDate(),
+                                        reply.getTextualUploadDate())));
+                        name.setTextSize(12);
+                        name.setPadding(0, 14, 0, 2);
+                        inlineRepliesContainer.addView(name);
+                        final TextView body = new TextView(itemBuilder.getContext());
+                        body.setText(androidx.core.text.HtmlCompat.fromHtml(
+                                reply.getCommentText(),
+                                androidx.core.text.HtmlCompat.FROM_HTML_MODE_LEGACY));
+                        body.setTextSize(14);
+                        inlineRepliesContainer.addView(body);
+                        final TextView likes = new TextView(itemBuilder.getContext());
+                        likes.setText(Localization.likeCount(itemBuilder.getContext(),
+                                reply.getLikeCount()));
+                        likes.setTextSize(12);
+                        inlineRepliesContainer.addView(likes);
+                    }
+                }, error -> {
+                    inlineRepliesContainer.removeAllViews();
+                    repliesLoaded = false;
+                });
     }
 
     private void allowLinkFocus() {
