@@ -2769,6 +2769,10 @@ public final class VideoDetailFragment
                     case BottomSheetBehavior.STATE_COLLAPSED:
                         // DOJU: hide detail content so the title does not
                         // peek out behind the bottom navigation bar.
+                        if (isPlayerAvailable()) {
+                            player.UIs().get(MainPlayerUi.class)
+                                    .ifPresent(MainPlayerUi::closeSettingsSheet);
+                        }
                         binding.detailContentRootLayout.setVisibility(View.INVISIBLE);
                         binding.viewPager.setVisibility(View.INVISIBLE);
                         moveFocusToMainFragment(true);

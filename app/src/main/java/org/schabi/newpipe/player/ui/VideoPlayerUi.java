@@ -798,7 +798,14 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
         animate(binding.playbackControlRoot, true, duration);
     }
 
+    public void closeSettingsSheet() {
+        binding.settingsSheetScrim.setVisibility(View.GONE);
+        binding.lockOverlay.setVisibility(View.GONE);
+    }
+
     public void hideControls(final long duration, final long delay) {
+        // DOJU: settings sheet never outlives the controls.
+        binding.settingsSheetScrim.setVisibility(View.GONE);
         if (DEBUG) {
             Log.d(TAG, "hideControls() called with: duration = [" + duration
                     + "], delay = [" + delay + "]");
@@ -1177,7 +1184,7 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
                     buildQualityMenu();
                     buildAudioTrackMenu();
 
-                    binding.qualityTextView.setVisibility(View.VISIBLE);
+                    binding.qualityTextView.setVisibility(View.GONE);
                     binding.surfaceView.setVisibility(View.VISIBLE);
                     // fallthrough
                 default:
@@ -1187,7 +1194,7 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
             }
 
             buildPlaybackSpeedMenu();
-            binding.playbackSpeed.setVisibility(View.VISIBLE);
+            binding.playbackSpeed.setVisibility(View.GONE);
         });
     }
     //endregion
@@ -1247,7 +1254,7 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
         player.getSelectedAudioStream()
                 .ifPresent(s -> binding.audioTrackTextView.setText(
                         Localization.audioTrackName(context, s)));
-        binding.audioTrackTextView.setVisibility(View.VISIBLE);
+        binding.audioTrackTextView.setVisibility(View.GONE);
         audioTrackPopupMenu.setOnMenuItemClickListener(this);
         audioTrackPopupMenu.setOnDismissListener(this);
     }
