@@ -401,7 +401,7 @@ public class MainActivity extends AppCompatActivity {
                 .setFrameClearDrawable(new ColorDrawable(ThemeHelper.resolveColorFromAttr(
                         this, R.attr.windowBackground)))
                 .setOverlayColor(ThemeHelper.isLightThemeSelected(this)
-                        ? 0xA6FFFFFF : 0x99000000)
+                        ? 0x59FFFFFF : 0x59000000)
                 .setBlurRadius(9f);
     }
 
@@ -763,7 +763,7 @@ public class MainActivity extends AppCompatActivity {
                 .setFrameClearDrawable(new ColorDrawable(ThemeHelper.resolveColorFromAttr(
                         this, R.attr.windowBackground)))
                 .setOverlayColor(ThemeHelper.isLightThemeSelected(this)
-                        ? 0xA6FFFFFF : 0x99000000)
+                        ? 0x59FFFFFF : 0x59000000)
                 .setBlurRadius(9f);
     }
 
