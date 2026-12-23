@@ -1,20 +1,62 @@
 package org.schabi.newpipe
 
 import android.content.Intent
+import android.graphics.BitmapFactory
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.util.Base64
+import android.widget.ImageView
 import androidx.appcompat.app.AppCompatActivity
 
-/** DOJU: opening animation, then straight into the app. */
+/**
+ * DOJU opening animation: frames taken directly from the DOJU logo
+ * video the user supplied, so the motion, letterforms and colours are
+ * exactly the video's. The video runs 5 seconds with a long hold at
+ * the end; playback here is tightened to about 2.6 seconds.
+ */
 class SplashActivity : AppCompatActivity() {
 
+    private val handler = Handler(Looper.getMainLooper())
     private var opened = false
+    private var frame = 1
+    private var frameLines: List<String> = emptyList()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val splash = DojuSplashView(this)
-        splash.onFinished = { openMain() }
-        setContentView(splash)
-        splash.post { splash.start() }
+        val image = ImageView(this).apply {
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            setBackgroundColor(0xFFF7F3E3.toInt())
+        }
+        setContentView(image)
+        frameLines = try {
+            assets.open("doju_splash.txt").bufferedReader().readLines()
+        } catch (e: Exception) {
+            emptyList()
+        }
+        if (frameLines.isEmpty()) openMain() else showFrame(image)
+    }
+
+    private fun showFrame(image: ImageView) {
+        if (isFinishing) return
+        try {
+            val bytes = Base64.decode(frameLines[frame - 1], Base64.DEFAULT)
+            image.setImageBitmap(BitmapFactory.decodeByteArray(bytes, 0, bytes.size))
+        } catch (e: Exception) {
+            openMain()
+            return
+        }
+        if (frame >= FRAME_COUNT) {
+            handler.postDelayed({ openMain() }, HOLD_MS)
+        } else {
+            frame++
+            handler.postDelayed({ showFrame(image) }, FRAME_MS)
+        }
+    }
+
+    override fun onDestroy() {
+        handler.removeCallbacksAndMessages(null)
+        super.onDestroy()
     }
 
     private fun openMain() {
@@ -24,5 +66,11 @@ class SplashActivity : AppCompatActivity() {
         @Suppress("DEPRECATION")
         overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
         finish()
+    }
+
+    companion object {
+        private const val FRAME_COUNT = 57
+        private const val FRAME_MS = 42L
+        private const val HOLD_MS = 220L
     }
 }
