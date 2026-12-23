@@ -8,6 +8,8 @@ import android.os.Looper
 import android.util.Base64
 import android.widget.ImageView
 import androidx.appcompat.app.AppCompatActivity
+import org.schabi.newpipe.extractor.NewPipe
+import org.schabi.newpipe.util.ExtractorHelper
 
 /**
  * DOJU opening animation: frames taken directly from the DOJU logo
@@ -29,12 +31,30 @@ class SplashActivity : AppCompatActivity() {
             setBackgroundColor(0xFFF7F3E3.toInt())
         }
         setContentView(image)
+        prefetchHome()
         frameLines = try {
             assets.open("doju_splash.txt").bufferedReader().readLines()
         } catch (e: Exception) {
             emptyList()
         }
         if (frameLines.isEmpty()) openMain() else showFrame(image)
+    }
+
+    // DOJU: fetch the home feed while the opening animation plays, so
+    // Home is already there when the animation ends.
+    private fun prefetchHome() {
+        Thread {
+            try {
+                val service = NewPipe.getService(0)
+                val kioskId = service.kioskList.defaultKioskId
+                val url = service.kioskList
+                    .getListLinkHandlerFactoryByType(kioskId).fromId(kioskId).url
+                ExtractorHelper.getKioskInfo(0, url, false)
+                    .subscribe({ }, { })
+            } catch (e: Exception) {
+                // Home will load normally if prefetch fails.
+            }
+        }.start()
     }
 
     private fun showFrame(image: ImageView) {

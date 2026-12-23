@@ -436,7 +436,13 @@ public abstract class BaseListFragment<I, N> extends BaseStateFragment<I>
     @Override
     public void showLoading() {
         super.showLoading();
-        animateHideRecyclerViewAllowingScrolling(itemsList);
+        // DOJU: on refresh keep the old list on screen until the new one
+        // arrives instead of blanking it while loading.
+        final boolean hasItems = infoListAdapter != null
+                && !infoListAdapter.getItemsList().isEmpty();
+        if (!hasItems) {
+            animateHideRecyclerViewAllowingScrolling(itemsList);
+        }
     }
 
     @Override
