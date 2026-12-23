@@ -261,9 +261,12 @@ public final class ThemeHelper {
     }
 
     private static String getSelectedThemeKey(final Context context) {
-        // DOJU: the pink light look from the reference is the app's identity,
-        // so DOJU always uses the light theme. The player stays black.
-        return context.getString(R.string.light_theme_key);
+        // DOJU: respect the user's theme choice (light, dark, black, auto).
+        final String themeKey = context.getString(R.string.theme_key);
+        final String defaultTheme = context.getResources()
+                .getString(R.string.default_theme_value);
+        return PreferenceManager.getDefaultSharedPreferences(context)
+                .getString(themeKey, defaultTheme);
     }
 
     private static String getSelectedNightThemeKey(final Context context) {
