@@ -17,9 +17,9 @@
         android:title="@string/duration_live" />
 
     <item
-        android:id="@+id/nav_bookmarks"
-        android:icon="@drawable/ic_nav_bookmark_outline"
-        android:title="@string/bottom_nav_bookmarks" />
+        android:id="@+id/nav_shorts"
+        android:icon="@drawable/ic_smart_display"
+        android:title="@string/shorts_title" />
 
     <item
         android:id="@+id/nav_menu"

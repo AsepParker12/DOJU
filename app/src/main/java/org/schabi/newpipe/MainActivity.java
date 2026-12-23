@@ -27,7 +27,9 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.graphics.Color;
 import android.graphics.Outline;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.os.Build;
 import android.os.Bundle;
@@ -291,14 +293,13 @@ public class MainActivity extends AppCompatActivity {
             // TVs never show the bar: this is a one-time, permanent disable
             // at setup (not a runtime show/hide flip), so GONE is right here.
             mainBinding.bottomBlurFrame.setVisibility(View.GONE);
+            mainBinding.bottomNavFx.setVisibility(View.GONE);
             return;
         }
-        final java.util.List<String> navLabels = new java.util.ArrayList<>();
-        for (int i = 0; i < mainBinding.bottomNav.getMenu().size(); i++) {
-            navLabels.add(String.valueOf(
-                    mainBinding.bottomNav.getMenu().getItem(i).getTitle()));
-        }
-        mainBinding.bottomNavFx.setLabels(navLabels);
+        mainBinding.bottomNavFx.setBarMotionListener((offsetY, rotation) -> {
+            mainBinding.bottomBlurFrame.setTranslationY(offsetY);
+            mainBinding.bottomBlurFrame.setRotation(rotation);
+        });
         mainBinding.bottomNav.setOnItemSelectedListener(this::onBottomNavItemSelected);
         mainBinding.bottomNav.setOnItemReselectedListener(item -> {
             // DOJU: tapping Menu while it is already checked must still open the drawer.
@@ -393,11 +394,15 @@ public class MainActivity extends AppCompatActivity {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
             return;
         }
-        toolbarLayoutBinding.topBlur
-                .setupWith(mainBinding.getRoot(), new StackBlurAlgorithm())
-                .setFrameClearDrawable(ContextCompat.getDrawable(this,
-                        R.drawable.glass_nav_tint))
-                .setBlurRadius(18f);
+        // The frame background must go, or the blur captures that solid
+        // fill instead of the content behind the bar.
+        toolbarLayoutBinding.getRoot().setBackground(null);
+        toolbarLayoutBinding.topBlur.setupWith(mainBinding.getRoot(), new StackBlurAlgorithm())
+                .setFrameClearDrawable(new ColorDrawable(ThemeHelper.resolveColorFromAttr(
+                        this, R.attr.windowBackground)))
+                .setOverlayColor(ThemeHelper.isLightThemeSelected(this)
+                        ? 0xA6FFFFFF : 0x99000000)
+                .setBlurRadius(9f);
     }
 
     private void setupTopGlass() {
@@ -474,6 +479,12 @@ public class MainActivity extends AppCompatActivity {
                 || isHostedInChannelPage(fragment)) {
             return;
         }
+        if (fragment instanceof ShortsFragment) {
+            // Shorts keeps its controls above the floating bar.
+            view.setBackgroundColor(Color.BLACK);
+            view.setPadding(0, 0, 0, bottomNavInsetPx());
+            return;
+        }
         if (fragment instanceof ChannelFragment) {
             // The channel page has no single scrolling view to pad: its
             // header (banner, avatar, name, subscriber count, subscribe
@@ -509,6 +520,7 @@ public class MainActivity extends AppCompatActivity {
             applyTopGlassInset(view.findViewById(R.id.refresh_root_view), false);
             final View feedScrollView = findTopScrollView(view);
             if (feedScrollView != null) {
+                applyBottomNavInset(feedScrollView);
                 applyTopGlassInset(feedScrollView, true);
             }
             return;
@@ -526,7 +538,23 @@ public class MainActivity extends AppCompatActivity {
         if (scrollView == null) {
             return;
         }
+        applyBottomNavInset(scrollView);
         applyTopGlassInset(scrollView, true);
+    }
+
+    private int bottomNavInsetPx() {
+        return DeviceUtils.isTv(this) ? 0
+                : Math.round(88 * getResources().getDisplayMetrics().density);
+    }
+
+    /** DOJU: lets the last row scroll clear of the floating bottom bar. */
+    private void applyBottomNavInset(final View target) {
+        if (!(target instanceof ViewGroup) || topGlassPaddedViews.containsKey(target)) {
+            return;
+        }
+        target.setPadding(target.getPaddingLeft(), target.getPaddingTop(),
+                target.getPaddingRight(), target.getPaddingBottom() + bottomNavInsetPx());
+        ((ViewGroup) target).setClipToPadding(false);
     }
 
     /**
@@ -728,10 +756,15 @@ public class MainActivity extends AppCompatActivity {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
             return;
         }
+        // The frame background must go, or the blur captures that solid
+        // fill instead of the content behind the bar.
+        mainBinding.bottomBlurFrame.setBackground(null);
         mainBinding.bottomBlur.setupWith(mainBinding.getRoot(), new StackBlurAlgorithm())
-                .setFrameClearDrawable(ContextCompat.getDrawable(this,
-                        R.drawable.glass_nav_tint))
-                .setBlurRadius(18f);
+                .setFrameClearDrawable(new ColorDrawable(ThemeHelper.resolveColorFromAttr(
+                        this, R.attr.windowBackground)))
+                .setOverlayColor(ThemeHelper.isLightThemeSelected(this)
+                        ? 0xA6FFFFFF : 0x99000000)
+                .setBlurRadius(9f);
     }
 
     private void hideToolbarHamburger() {
@@ -745,6 +778,8 @@ public class MainActivity extends AppCompatActivity {
         toolbarLayoutBinding.toolbar.setNavigationIcon(null);
     }
 
+    private boolean bottomNavSwitching;
+
     private boolean onBottomNavItemSelected(@NonNull final MenuItem item) {
         final FragmentManager fm = getSupportFragmentManager();
         final Fragment current = fm.findFragmentById(R.id.fragment_holder);
@@ -756,6 +791,14 @@ public class MainActivity extends AppCompatActivity {
             // section's checked state so Menu never stays selected.
             mainBinding.bottomNav.post(this::updateBottomNavVisibility);
             return true;
+        }
+        // Keep the in-between back stack pop from moving the highlight.
+        bottomNavSwitching = true;
+        // Start the jump right on the tap, not after the screen has loaded.
+        for (int i = 0; i < mainBinding.bottomNav.getMenu().size(); i++) {
+            if (mainBinding.bottomNav.getMenu().getItem(i).getItemId() == itemId) {
+                mainBinding.bottomNavFx.setSelectedTab(i);
+            }
         }
         if (itemId == R.id.nav_home) {
             if (!(current instanceof MainFragment)) {
@@ -780,16 +823,17 @@ public class MainActivity extends AppCompatActivity {
                     ErrorUtil.showUiErrorSnackbar(this, "Selecting live kiosk", e);
                 }
             }
-        } else if (itemId == R.id.nav_bookmarks) {
-            if (!(current instanceof BookmarkFragment)) {
+        } else if (itemId == R.id.nav_shorts) {
+            if (!(current instanceof ShortsFragment)) {
                 fm.popBackStackImmediate(NavigationHelper.MAIN_FRAGMENT_TAG, 0);
-                NavigationHelper.openBookmarksFragment(fm);
+                NavigationHelper.openShortsFragment(fm);
             }
         }
-        updateBottomNavVisibility();
-        // The framework checks the tapped item after this returns; re-sync
-        // then so the droplet animates to the new tab.
-        mainBinding.bottomNav.post(this::updateBottomNavVisibility);
+        // The framework checks the tapped item after this returns; sync then.
+        mainBinding.bottomNav.post(() -> {
+            bottomNavSwitching = false;
+            updateBottomNavVisibility();
+        });
         return true;
     }
 
@@ -824,6 +868,7 @@ public class MainActivity extends AppCompatActivity {
                 || current instanceof FeedFragment
                 || current instanceof SubscriptionFragment
                 || current instanceof BookmarkFragment
+                || current instanceof ShortsFragment
                 || current instanceof KioskFragment;
         final BottomSheetBehavior<?> behavior =
                 BottomSheetBehavior.from(mainBinding.fragmentPlayerHolder);
@@ -877,6 +922,9 @@ public class MainActivity extends AppCompatActivity {
         if (mainBinding.bottomBlurFrame.getVisibility() != barVisibility) {
             mainBinding.bottomBlurFrame.setVisibility(barVisibility);
         }
+        if (mainBinding.bottomNavFx.getVisibility() != barVisibility) {
+            mainBinding.bottomNavFx.setVisibility(barVisibility);
+        }
         // DOJU: stack the mini player above the floating bar instead of
         // letting it cover the bar — lift the sheet by the bar's footprint
         // plus a visible gap, easing the lift away as the player expands.
@@ -893,21 +941,15 @@ public class MainActivity extends AppCompatActivity {
                 ? -(barFootprint + Math.round(10 * density))
                         * (1f - Math.max(playerSlideOffset, 0f)) : 0f;
         mainBinding.fragmentPlayerHolder.setTranslationY(lift);
-        int bottomPadding = 0;
-        if (show) {
-            bottomPadding = Math.round(92 * density);
-            if (miniPlayer) {
-                bottomPadding += behavior.getPeekHeight();
-            }
-        }
-        // DOJU: single owner for the holder's bottom padding. While a
-        // player fragment is attached, VideoDetailFragment owns this
-        // padding via manageSpaceAtTheBottom(); both sides writing it
-        // (as before) made the result depend on which event landed last,
-        // so after rotation the states disagreed. Only write it when no
-        // player fragment exists.
+        // DOJU: no solid strip under the bar: content scrolls behind the
+        // floating glass (lists get their own bottom inset instead).
         if (playerFragment == null) {
-            mainBinding.fragmentHolder.setPadding(0, 0, 0, bottomPadding);
+            mainBinding.fragmentHolder.setPadding(0, 0, 0, 0);
+        }
+        final boolean home = current == null || current instanceof MainFragment;
+        toolbarLayoutBinding.dojuTitleLogo.setVisibility(home ? View.VISIBLE : View.GONE);
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setDisplayShowTitleEnabled(!home);
         }
         if (current instanceof MainFragment) {
             mainBinding.bottomNav.getMenu().findItem(R.id.nav_home).setChecked(true);
@@ -924,8 +966,12 @@ public class MainActivity extends AppCompatActivity {
             for (int i = 0; i < mainBinding.bottomNav.getMenu().size(); i++) {
                 mainBinding.bottomNav.getMenu().getItem(i).setChecked(false);
             }
+        } else if (current instanceof ShortsFragment) {
+            mainBinding.bottomNav.getMenu().findItem(R.id.nav_shorts).setChecked(true);
         } else if (current instanceof BookmarkFragment) {
-            mainBinding.bottomNav.getMenu().findItem(R.id.nav_bookmarks).setChecked(true);
+            for (int i = 0; i < mainBinding.bottomNav.getMenu().size(); i++) {
+                mainBinding.bottomNav.getMenu().getItem(i).setChecked(false);
+            }
         }
         // DOJU: Shorts is full-bleed, like in the YouTube app: hide the
         // floating top bar entirely while the Shorts feed is showing (as a
@@ -950,7 +996,9 @@ public class MainActivity extends AppCompatActivity {
                 break;
             }
         }
-        mainBinding.bottomNavFx.setSelectedTab(fxIndex);
+        if (!bottomNavSwitching) {
+            mainBinding.bottomNavFx.setSelectedTab(fxIndex);
+        }
         updateTopBarStyle(false);
     }
 

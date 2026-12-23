@@ -1,39 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- DOJU wordmark: chunky rounded letters, cream on orange. -->
+<!-- DOJU wordmark launcher icon. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <group
-        android:pivotX="54"
-        android:pivotY="54"
-        android:scaleX="0.78"
-        android:scaleY="0.78">
-        <path
-            android:strokeColor="#F7F3E3"
-            android:strokeWidth="7.5"
-            android:strokeLineCap="round"
-            android:strokeLineJoin="round"
-            android:fillColor="#00000000"
-            android:pathData="M15,42 L15,66 M15,42 L21,42 A9,12 0 0 1 21,66 L15,66" />
-        <path
-            android:strokeColor="#F7F3E3"
-            android:strokeWidth="7.5"
-            android:strokeLineCap="round"
-            android:fillColor="#00000000"
-            android:pathData="M39,42 A8,12 0 1 0 39,66 A8,12 0 1 0 39,42" />
-        <path
-            android:strokeColor="#F7F3E3"
-            android:strokeWidth="7.5"
-            android:strokeLineCap="round"
-            android:fillColor="#00000000"
-            android:pathData="M60,42 L60,59 A6,6 0 0 1 48,59" />
-        <path
-            android:strokeColor="#F7F3E3"
-            android:strokeWidth="7.5"
-            android:strokeLineCap="round"
-            android:fillColor="#00000000"
-            android:pathData="M68,42 L68,58 A8,8 0 0 0 84,58 L84,42" />
-    </group>
+    <path
+        android:fillColor="#F6F4E4"
+        android:fillType="evenOdd"
+        android:pathData="M23.09,46.77 L23.00,46.91 L23.00,61.27 L23.18,61.40 L30.51,61.40 L31.22,61.31 L32.90,60.78 L34.62,59.68 L35.77,58.44 L36.43,57.38 L36.79,56.54 L37.14,55.08 L37.14,53.14 L36.79,51.64 L36.08,50.18 L35.37,49.25 L34.58,48.45 L33.65,47.79 L31.66,46.95 L30.69,46.77 Z M29.32,52.96 L30.20,53.05 L30.78,53.58 L30.87,53.85 L30.82,54.46 L30.65,54.77 L30.20,55.08 L29.36,55.17 L29.14,54.95 L29.14,53.14 Z M44.52,46.73 L43.46,46.95 L42.09,47.48 L40.59,48.50 L39.66,49.47 L38.95,50.53 L38.25,52.39 L38.11,53.23 L38.16,55.13 L38.47,56.41 L39.00,57.60 L39.79,58.75 L40.76,59.72 L41.83,60.43 L43.59,61.14 L45.05,61.36 L46.42,61.31 L47.53,61.09 L49.07,60.47 L50.49,59.46 L51.28,58.62 L52.08,57.38 L52.65,55.88 L52.83,54.86 L52.83,53.18 L52.34,51.28 L51.81,50.22 L51.15,49.29 L49.91,48.14 L48.67,47.39 L47.48,46.95 L46.38,46.73 Z M45.14,52.96 L45.71,52.92 L46.20,53.18 L46.55,53.67 L46.60,54.29 L46.51,54.51 L45.94,55.08 L45.54,55.17 L45.05,55.08 L44.57,54.68 L44.39,54.38 L44.34,53.85 L44.70,53.23 Z M70.15,46.69 L70.11,54.42 L70.28,55.61 L70.77,57.03 L71.12,57.69 L71.83,58.66 L72.58,59.41 L73.60,60.16 L74.84,60.78 L76.29,61.18 L77.89,61.27 L79.17,61.14 L80.71,60.61 L81.95,59.90 L83.23,58.75 L83.81,58.04 L84.47,56.85 L84.96,55.17 L85.00,46.73 L84.91,46.64 L78.28,46.60 L78.15,46.73 L78.15,53.80 L78.02,54.20 L77.66,54.42 L77.35,54.38 L77.05,53.98 L77.00,46.69 L76.78,46.60 L70.33,46.60 Z M68.74,46.64 L61.98,46.64 L61.89,46.82 L61.93,53.71 L61.84,54.11 L61.58,54.38 L61.09,54.33 L60.83,53.98 L60.83,52.52 L60.69,52.39 L53.98,52.43 L53.93,54.51 L54.15,55.83 L54.73,57.29 L55.79,58.79 L56.85,59.77 L58.18,60.56 L59.24,60.96 L60.92,61.27 L62.77,61.18 L64.19,60.78 L65.56,60.08 L66.48,59.37 L67.24,58.57 L67.90,57.65 L68.38,56.63 L68.78,55.26 L68.87,54.42 L68.87,46.82 Z" />
 </vector>

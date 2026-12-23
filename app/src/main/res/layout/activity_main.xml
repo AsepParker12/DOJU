@@ -33,14 +33,12 @@
             android:layout_marginEnd="16dp"
             android:layout_marginBottom="14dp"
             android:background="@drawable/glass_bar_bg"
-            android:elevation="10dp"
-            android:outlineAmbientShadowColor="@android:color/transparent"
-            android:outlineSpotShadowColor="@android:color/transparent">
+            android:elevation="10dp">
 
             <eightbitlab.com.blurview.BlurView
                 android:id="@+id/bottom_blur"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+                android:layout_height="64dp">
 
                 <com.google.android.material.bottomnavigation.BottomNavigationView
                     android:id="@+id/bottom_nav"
@@ -51,20 +49,26 @@
                     app:itemIconTint="@color/glass_nav_item_color"
                     app:itemRippleColor="@color/glass_ripple"
                     app:itemTextColor="@color/glass_nav_item_color"
-                    app:labelVisibilityMode="labeled"
+                    app:labelVisibilityMode="unlabeled"
+                    app:elevation="0dp"
+                    app:itemActiveIndicatorStyle="@null"
                     app:menu="@menu/bottom_nav_menu" />
 
             </eightbitlab.com.blurview.BlurView>
 
-            <!-- Height must stay fixed: match_parent here stretches the
-                 whole floating frame over the screen. -->
-            <org.schabi.newpipe.views.DojuNavFxView
-                android:id="@+id/bottom_nav_fx"
-                android:layout_width="match_parent"
-                android:layout_height="64dp"
-                android:layout_gravity="center_vertical" />
-
         </FrameLayout>
+
+        <!-- DOJU: taller than the bar so the droplet can jump out of it.
+             Same side and bottom margins as the bar above; takes no touches. -->
+        <org.schabi.newpipe.views.DojuNavFxView
+            android:id="@+id/bottom_nav_fx"
+            android:layout_width="match_parent"
+            android:layout_height="200dp"
+            android:layout_gravity="bottom"
+            android:layout_marginStart="16dp"
+            android:layout_marginEnd="16dp"
+            android:layout_marginBottom="14dp"
+            android:elevation="11dp" />
 
         <androidx.fragment.app.FragmentContainerView
             android:id="@+id/fragment_player_holder"
