@@ -8,12 +8,14 @@
 
     <include
         android:id="@+id/settings_toolbar_layout"
-        layout="@layout/toolbar_layout" />
+        layout="@layout/toolbar_layout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
 
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/settings_fragment_holder"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_marginTop="?attr/actionBarSize" />
+        android:layout_below="@id/settings_toolbar_layout" />
 
 </RelativeLayout>

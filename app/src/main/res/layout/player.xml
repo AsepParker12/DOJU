@@ -31,7 +31,7 @@
     <View
         android:id="@+id/playerTopShadow"
         android:layout_width="match_parent"
-        android:layout_height="30dp"
+        android:layout_height="110dp"
         android:layout_alignParentTop="true"
         android:background="@drawable/player_controls_top_background"
         android:visibility="gone" />
@@ -139,13 +139,10 @@
                                 android:id="@+id/titleTextView"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:ellipsize="marquee"
-                                android:fadingEdge="horizontal"
-                                android:marqueeRepeatLimit="marquee_forever"
-                                android:scrollHorizontally="true"
-                                android:singleLine="true"
+                                android:ellipsize="end"
+                                android:maxLines="2"
                                 android:textColor="@android:color/white"
-                                android:textSize="15sp"
+                                android:textSize="16sp"
                                 android:textStyle="bold"
                                 tools:ignore="RtlHardcoded"
                                 tools:text="The Video Title LONG very LONG" />
@@ -629,74 +626,6 @@
         </LinearLayout>
 
     </RelativeLayout>
-
-    <FrameLayout
-        android:id="@+id/settingsSheetScrim"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="#66000000"
-        android:clickable="true"
-        android:focusable="true"
-        android:visibility="gone">
-
-        <LinearLayout
-            android:id="@+id/settingsSheet"
-            android:layout_width="420dp"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:background="@drawable/doju_settings_sheet_bg"
-            android:clickable="true"
-            android:focusable="true"
-            android:orientation="vertical"
-            android:paddingTop="10dp"
-            android:paddingBottom="14dp">
-
-            <View
-                android:layout_width="36dp"
-                android:layout_height="4dp"
-                android:layout_gravity="center_horizontal"
-                android:layout_marginBottom="10dp"
-                android:background="@drawable/doju_sheet_handle" />
-
-            <LinearLayout android:id="@+id/sheetQuality" style="@style/DojuSheetRow">
-                <ImageView style="@style/DojuSheetIcon" android:src="@drawable/ic_settings" />
-                <TextView style="@style/DojuSheetLabel" android:text="Quality" />
-                <TextView android:id="@+id/sheetQualityValue" style="@style/DojuSheetValue" />
-            </LinearLayout>
-
-            <LinearLayout android:id="@+id/sheetSpeed" style="@style/DojuSheetRow">
-                <ImageView style="@style/DojuSheetIcon" android:src="@drawable/ic_history" />
-                <TextView style="@style/DojuSheetLabel" android:text="Playback speed" />
-                <TextView android:id="@+id/sheetSpeedValue" style="@style/DojuSheetValue" />
-            </LinearLayout>
-
-            <LinearLayout android:id="@+id/sheetCaptions" style="@style/DojuSheetRow">
-                <ImageView style="@style/DojuSheetIcon" android:src="@drawable/ic_subtitles" />
-                <TextView style="@style/DojuSheetLabel" android:text="Captions" />
-                <TextView android:id="@+id/sheetCaptionsValue" style="@style/DojuSheetValue" />
-            </LinearLayout>
-
-            <LinearLayout android:id="@+id/sheetAudioTrack" style="@style/DojuSheetRow">
-                <ImageView style="@style/DojuSheetIcon" android:src="@drawable/ic_headset" />
-                <TextView style="@style/DojuSheetLabel" android:text="Audio Track" />
-                <TextView android:id="@+id/sheetAudioTrackValue" style="@style/DojuSheetValue" />
-            </LinearLayout>
-
-            <LinearLayout android:id="@+id/sheetLock" style="@style/DojuSheetRow">
-                <ImageView style="@style/DojuSheetIcon" android:src="@drawable/ic_lock" />
-                <TextView style="@style/DojuSheetLabel" android:text="Lock screen" />
-            </LinearLayout>
-
-            <LinearLayout android:id="@+id/sheetBackground" style="@style/DojuSheetRow">
-                <ImageView style="@style/DojuSheetIcon" android:src="@drawable/ic_headset" />
-                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Background play" android:textColor="@android:color/white" android:textSize="16sp" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="DOJU" android:textColor="#AAAAAA" android:textSize="13sp" />
-                </LinearLayout>
-            </LinearLayout>
-
-        </LinearLayout>
-    </FrameLayout>
 
     <FrameLayout
         android:id="@+id/lockOverlay"

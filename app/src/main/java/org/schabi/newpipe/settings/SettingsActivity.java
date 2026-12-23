@@ -96,6 +96,9 @@ public class SettingsActivity extends AppCompatActivity implements
         final SettingsLayoutBinding settingsLayoutBinding =
                 SettingsLayoutBinding.inflate(getLayoutInflater());
         setContentView(settingsLayoutBinding.getRoot());
+        // DOJU: a solid bar here, a see-through one let the list show through the title.
+        settingsLayoutBinding.settingsToolbarLayout.getRoot().setBackgroundColor(
+                ThemeHelper.resolveColorFromAttr(this, R.attr.windowBackground));
         initSearch(settingsLayoutBinding, restored);
 
         setSupportActionBar(settingsLayoutBinding.settingsToolbarLayout.toolbar);

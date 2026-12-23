@@ -16,6 +16,8 @@ import static org.schabi.newpipe.player.helper.PlayerHelper.getTimeString;
 import static org.schabi.newpipe.player.helper.PlayerHelper.nextResizeModeAndSaveToPrefs;
 import static org.schabi.newpipe.player.helper.PlayerHelper.retrieveSeekDurationFromPreferences;
 
+import android.widget.Toast;
+import android.app.Activity;
 import android.content.Intent;
 import android.content.res.Resources;
 import android.graphics.Bitmap;
@@ -88,6 +90,7 @@ import org.schabi.newpipe.util.external_communication.KoreUtils;
 import org.schabi.newpipe.util.external_communication.ShareUtils;
 import org.schabi.newpipe.views.player.PlayerFastSeekOverlay;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
@@ -255,49 +258,14 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
         ));
         binding.switchMute.setOnClickListener(makeOnClickListener(player::toggleMute));
 
-        // DOJU: YouTube-style settings sheet over the player.
-        binding.settingsButton.setOnClickListener(makeOnClickListener(() -> {
-            binding.sheetQualityValue.setText(binding.qualityTextView.getText());
-            binding.sheetSpeedValue.setText(binding.playbackSpeed.getText());
-            binding.sheetCaptionsValue.setText(binding.captionTextView.getText());
-            binding.sheetAudioTrackValue.setText(binding.audioTrackTextView.getText());
-            binding.settingsSheetScrim.setVisibility(View.VISIBLE);
-        }));
+        // DOJU: YouTube-style settings sheet.
+        binding.settingsButton.setOnClickListener(
+                makeOnClickListener(this::openSettingsSheet));
         binding.captionButton.setOnClickListener(
-                makeOnClickListener(this::onCaptionClicked));
-        binding.settingsSheetScrim.setOnClickListener(v ->
-                binding.settingsSheetScrim.setVisibility(View.GONE));
-        binding.settingsSheet.setOnClickListener(v -> { });
-        binding.sheetQuality.setOnClickListener(v -> {
-            binding.settingsSheetScrim.setVisibility(View.GONE);
-            onQualityClicked();
-        });
-        binding.sheetSpeed.setOnClickListener(v -> {
-            binding.settingsSheetScrim.setVisibility(View.GONE);
-            onPlaybackSpeedClicked();
-        });
-        binding.sheetCaptions.setOnClickListener(v -> {
-            binding.settingsSheetScrim.setVisibility(View.GONE);
-            onCaptionClicked();
-        });
-        binding.sheetAudioTrack.setOnClickListener(v -> {
-            binding.settingsSheetScrim.setVisibility(View.GONE);
-            onAudioTracksClicked();
-        });
-        binding.sheetLock.setOnClickListener(v -> {
-            binding.settingsSheetScrim.setVisibility(View.GONE);
-            hideControls(0, 0);
-            binding.lockOverlay.setVisibility(View.VISIBLE);
-        });
+                makeOnClickListener(this::openCaptionSheet));
         binding.unlockButton.setOnClickListener(v -> {
             binding.lockOverlay.setVisibility(View.GONE);
             showControlsThenHide();
-        });
-        binding.sheetBackground.setOnClickListener(v -> {
-            binding.settingsSheetScrim.setVisibility(View.GONE);
-            if (player.getPlayQueue() != null) {
-                NavigationHelper.playOnBackgroundPlayer(context, player.getPlayQueue(), true);
-            }
         });
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.itemsListPanel, (view, windowInsets) -> {
@@ -798,14 +766,152 @@ public abstract class VideoPlayerUi extends PlayerUi implements SeekBar.OnSeekBa
         animate(binding.playbackControlRoot, true, duration);
     }
 
+    //region DOJU settings sheet
+    @Nullable
+    private DojuPlayerSheet settingsSheet;
+
+    /** @return the activity to show the sheet in, or null if there is none (popup). */
+    @Nullable
+    protected Activity getSheetActivity() {
+        return null;
+    }
+
+    private boolean newSettingsSheet() {
+        final Activity activity = getSheetActivity();
+        if (activity == null) {
+            return false;
+        }
+        dismissSettingsSheet();
+        settingsSheet = new DojuPlayerSheet(activity);
+        return true;
+    }
+
+    private void dismissSettingsSheet() {
+        if (settingsSheet != null) {
+            settingsSheet.dismiss();
+            settingsSheet = null;
+        }
+    }
+
+    private void openSettingsSheet() {
+        if (newSettingsSheet()) {
+            showMainPage();
+            settingsSheet.show();
+        }
+    }
+
+    private void openCaptionSheet() {
+        if (captionPopupMenu.getMenu().size() == 0) {
+            Toast.makeText(context, R.string.caption_none, Toast.LENGTH_SHORT).show();
+        } else if (newSettingsSheet()) {
+            showMenuPage("Captions", captionPopupMenu);
+            settingsSheet.show();
+        }
+    }
+
+    private void showMainPage() {
+        if (settingsSheet == null) {
+            return;
+        }
+        final List<DojuPlayerSheet.Row> rows = new ArrayList<>();
+        if (qualityPopupMenu.getMenu().size() > 0) {
+            rows.add(DojuPlayerSheet.Row.page(R.drawable.ic_settings, "Quality",
+                    player.getSelectedVideoStream().map(VideoStream::getResolution).orElse(null),
+                    () -> showMenuPage("Quality", qualityPopupMenu)));
+        }
+        rows.add(DojuPlayerSheet.Row.page(R.drawable.ic_history, "Playback speed",
+                formatSpeed(player.getPlaybackSpeed()),
+                () -> showMenuPage("Playback speed", playbackSpeedPopupMenu)));
+        if (captionPopupMenu.getMenu().size() > 0) {
+            rows.add(DojuPlayerSheet.Row.page(R.drawable.ic_subtitles, "Captions",
+                    binding.captionTextView.getText().toString(),
+                    () -> showMenuPage("Captions", captionPopupMenu)));
+        }
+        if (audioTrackPopupMenu.getMenu().size() > 0) {
+            rows.add(DojuPlayerSheet.Row.page(R.drawable.ic_headset, "Audio track",
+                    binding.audioTrackTextView.getText().toString(),
+                    () -> showMenuPage("Audio track", audioTrackPopupMenu)));
+        }
+        rows.add(DojuPlayerSheet.Row.page(R.drawable.ic_fullscreen, "Screen fit",
+                binding.resizeTextView.getText().toString(), () -> {
+                    binding.resizeTextView.performClick();
+                    showMainPage();
+                }));
+        rows.add(DojuPlayerSheet.Row.page(R.drawable.ic_repeat, "Loop video",
+                player.getRepeatMode() == com.google.android.exoplayer2.Player.REPEAT_MODE_ONE
+                        ? "On" : "Off", () -> {
+                    player.getExoPlayer().setRepeatMode(player.getRepeatMode()
+                            == com.google.android.exoplayer2.Player.REPEAT_MODE_ONE
+                            ? com.google.android.exoplayer2.Player.REPEAT_MODE_OFF
+                            : com.google.android.exoplayer2.Player.REPEAT_MODE_ONE);
+                    showMainPage();
+                }));
+        rows.add(DojuPlayerSheet.Row.action(R.drawable.ic_lock, "Lock screen", () -> {
+            dismissSettingsSheet();
+            hideControls(0, 0);
+            binding.lockOverlay.setVisibility(View.VISIBLE);
+        }));
+        rows.add(DojuPlayerSheet.Row.action(R.drawable.ic_headset, "Background play", () -> {
+            dismissSettingsSheet();
+            if (player.getPlayQueue() != null) {
+                NavigationHelper.playOnBackgroundPlayer(context, player.getPlayQueue(), true);
+            }
+        }));
+        rows.add(DojuPlayerSheet.Row.action(R.drawable.ic_share, "Share", () -> {
+            dismissSettingsSheet();
+            binding.share.performClick();
+        }));
+        rows.add(DojuPlayerSheet.Row.action(R.drawable.ic_language, "Open in browser", () -> {
+            dismissSettingsSheet();
+            binding.openInBrowser.performClick();
+        }));
+        settingsSheet.showPage(null, null, rows);
+    }
+
+    private void showMenuPage(final String title, final PopupMenu popup) {
+        if (settingsSheet == null) {
+            return;
+        }
+        final Menu menu = popup.getMenu();
+        final List<DojuPlayerSheet.Row> rows = new ArrayList<>();
+        for (int i = 0; i < menu.size(); i++) {
+            final MenuItem item = menu.getItem(i);
+            rows.add(DojuPlayerSheet.Row.choice(String.valueOf(item.getTitle()),
+                    isSelectedChoice(popup, item), () -> {
+                        menu.performIdentifierAction(item.getItemId(), 0);
+                        if (popup == captionPopupMenu) {
+                            binding.captionTextView.setText(item.getTitle());
+                        }
+                        dismissSettingsSheet();
+                    }));
+        }
+        settingsSheet.showPage(title, this::showMainPage, rows);
+    }
+
+    private boolean isSelectedChoice(final PopupMenu popup, final MenuItem item) {
+        final MediaItemTag tag = player.getCurrentMetadata();
+        if (popup == qualityPopupMenu) {
+            return tag != null && tag.getMaybeQuality()
+                    .map(q -> q.getSelectedVideoStreamIndex() == item.getItemId())
+                    .orElse(false);
+        } else if (popup == audioTrackPopupMenu) {
+            return tag != null && tag.getMaybeAudioTrack()
+                    .map(a -> a.getSelectedAudioStreamIndex() == item.getItemId())
+                    .orElse(false);
+        } else if (popup == playbackSpeedPopupMenu) {
+            return Math.abs(PLAYBACK_SPEEDS[item.getItemId()]
+                    - player.getPlaybackSpeed()) < 0.01f;
+        }
+        return String.valueOf(item.getTitle()).contentEquals(binding.captionTextView.getText());
+    }
+    //endregion
+
     public void closeSettingsSheet() {
-        binding.settingsSheetScrim.setVisibility(View.GONE);
+        dismissSettingsSheet();
         binding.lockOverlay.setVisibility(View.GONE);
     }
 
     public void hideControls(final long duration, final long delay) {
-        // DOJU: settings sheet never outlives the controls.
-        binding.settingsSheetScrim.setVisibility(View.GONE);
         if (DEBUG) {
             Log.d(TAG, "hideControls() called with: duration = [" + duration
                     + "], delay = [" + delay + "]");

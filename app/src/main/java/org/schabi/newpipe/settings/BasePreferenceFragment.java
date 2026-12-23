@@ -38,6 +38,10 @@ public abstract class BasePreferenceFragment extends PreferenceFragmentCompat {
                               @Nullable final Bundle savedInstanceState) {
         super.onViewCreated(rootView, savedInstanceState);
         setDivider(null);
+        getListView().addItemDecoration(new DojuCardDecoration(requireContext()));
+        final int bottom = Math.round(24 * getResources().getDisplayMetrics().density);
+        getListView().setPadding(0, 0, 0, bottom);
+        getListView().setClipToPadding(false);
         ThemeHelper.setTitleToAppCompatActivity(getActivity(), getPreferenceScreen().getTitle());
     }
 

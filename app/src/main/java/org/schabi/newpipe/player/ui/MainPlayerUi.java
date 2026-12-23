@@ -314,6 +314,21 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
     }
 
     @Override
+    @Nullable
+    protected Activity getSheetActivity() {
+        return getParentActivity().orElse(null);
+    }
+
+    /** DOJU: in fullscreen keep the title and buttons clear of the status bar. */
+    private void updateTopControlsInset() {
+        final float density = context.getResources().getDisplayMetrics().density;
+        binding.topControls.setPaddingRelative(binding.topControls.getPaddingStart(),
+                Math.round((isFullscreen ? 30 : 4) * density),
+                binding.topControls.getPaddingEnd(), 0);
+        binding.moreOptionsButton.setVisibility(View.GONE);
+    }
+
+    @Override
     protected void setupElementsVisibility() {
         super.setupElementsVisibility();
 
@@ -342,6 +357,7 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
 
         // Reset workaround changes from popup player
         binding.audioTrackTextView.setMaxWidth(Integer.MAX_VALUE);
+        updateTopControlsInset();
     }
 
     @Override
@@ -352,6 +368,7 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
                 resources.getDimensionPixelSize(R.dimen.player_main_controls_padding),
                 resources.getDimensionPixelSize(R.dimen.player_main_buttons_padding)
         );
+        updateTopControlsInset();
     }
     //endregion
 
@@ -973,6 +990,7 @@ public final class MainPlayerUi extends VideoPlayerUi implements View.OnLayoutCh
             // from landscape to portrait (open vertical video to reproduce)
             binding.playbackControlRoot.setPadding(0, 0, 0, 0);
         }
+        updateTopControlsInset();
         fragmentListener.onFullscreenStateChanged(isFullscreen);
 
         binding.metadataView.setVisibility(isFullscreen ? View.VISIBLE : View.GONE);
