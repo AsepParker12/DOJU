@@ -24,6 +24,7 @@ import android.app.AlertDialog;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
@@ -279,6 +280,17 @@ public class MainActivity extends AppCompatActivity {
     }
 
     @Override
+    public void onConfigurationChanged(@NonNull final Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        // DOJU: rotation is handled in place (see manifest configChanges),
+        // so the home screen never flashes while the player goes fullscreen.
+        topGlassPaddedViews.clear();
+        ensureTopBlurSetup();
+        ensureBottomBlurSetup();
+        updateBottomNavVisibility();
+    }
+
+    @Override
     protected void onStop() {
         super.onStop();
         sharedPrefEditor.putBoolean(KEY_IS_IN_BACKGROUND, true).apply();
@@ -402,7 +414,7 @@ public class MainActivity extends AppCompatActivity {
                         this, R.attr.windowBackground)))
                 .setOverlayColor(ThemeHelper.isLightThemeSelected(this)
                         ? 0x40FFFFFF : 0x2EFFFFFF)
-                .setBlurRadius(14f);
+                .setBlurRadius(7f);
     }
 
     private void setupTopGlass() {
@@ -764,7 +776,7 @@ public class MainActivity extends AppCompatActivity {
                         this, R.attr.windowBackground)))
                 .setOverlayColor(ThemeHelper.isLightThemeSelected(this)
                         ? 0x40FFFFFF : 0x2EFFFFFF)
-                .setBlurRadius(14f);
+                .setBlurRadius(7f);
     }
 
     private void hideToolbarHamburger() {

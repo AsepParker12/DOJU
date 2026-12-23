@@ -17,6 +17,7 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.BroadcastReceiver;
 import android.content.Context;
+import android.content.res.Configuration;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
@@ -285,6 +286,22 @@ public final class VideoDetailFragment
             openVideoPlayerAutoFullscreen();
         }
         updateOverlayPlayQueueButtonVisibility();
+    }
+
+    @Override
+    public void onConfigurationChanged(@NonNull final Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        if (!isPlayerAvailable()) {
+            return;
+        }
+        if (DeviceUtils.isLandscape(requireContext())) {
+            checkLandscape();
+        } else {
+            player.UIs().get(MainPlayerUi.class)
+                    .filter(ui -> ui.isFullscreen() && !ui.isVerticalVideo())
+                    .ifPresent(MainPlayerUi::toggleFullscreen);
+        }
+        hideSystemUiIfNeeded();
     }
 
     @Override

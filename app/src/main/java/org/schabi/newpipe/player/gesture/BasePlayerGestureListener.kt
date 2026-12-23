@@ -94,7 +94,18 @@ abstract class BasePlayerGestureListener(
         }
 
         if (isDoubleTapping && isDoubleTapEnabled) {
-            doubleTapControls?.onDoubleTapProgressDown(getDisplayPortion(e))
+            val portion = getDisplayPortion(e)
+            if (portion === DisplayPortion.MIDDLE) {
+                // DOJU: a middle tap right after fast-forwarding pauses
+                // immediately instead of being swallowed by seek mode.
+                endMultiDoubleTap()
+                player.playPause()
+                if (player.isPlaying) {
+                    playerUi.hideControls(0, 0)
+                }
+                return true
+            }
+            doubleTapControls?.onDoubleTapProgressDown(portion)
             return true
         }
 
