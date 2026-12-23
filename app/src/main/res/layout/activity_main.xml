@@ -45,13 +45,13 @@
                 <com.google.android.material.bottomnavigation.BottomNavigationView
                     android:id="@+id/bottom_nav"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_height="64dp"
                     android:background="@android:color/transparent"
                     app:itemBackground="@android:color/transparent"
                     app:itemIconTint="@color/glass_nav_item_color"
                     app:itemRippleColor="@color/glass_ripple"
                     app:itemTextColor="@color/glass_nav_item_color"
-                    app:labelVisibilityMode="unlabeled"
+                    app:labelVisibilityMode="labeled"
                     app:menu="@menu/bottom_nav_menu" />
 
             </eightbitlab.com.blurview.BlurView>
@@ -61,7 +61,7 @@
             <org.schabi.newpipe.views.DojuNavFxView
                 android:id="@+id/bottom_nav_fx"
                 android:layout_width="match_parent"
-                android:layout_height="56dp"
+                android:layout_height="64dp"
                 android:layout_gravity="center_vertical" />
 
         </FrameLayout>

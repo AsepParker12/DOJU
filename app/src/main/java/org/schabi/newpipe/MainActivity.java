@@ -293,6 +293,12 @@ public class MainActivity extends AppCompatActivity {
             mainBinding.bottomBlurFrame.setVisibility(View.GONE);
             return;
         }
+        final java.util.List<String> navLabels = new java.util.ArrayList<>();
+        for (int i = 0; i < mainBinding.bottomNav.getMenu().size(); i++) {
+            navLabels.add(String.valueOf(
+                    mainBinding.bottomNav.getMenu().getItem(i).getTitle()));
+        }
+        mainBinding.bottomNavFx.setLabels(navLabels);
         mainBinding.bottomNav.setOnItemSelectedListener(this::onBottomNavItemSelected);
         mainBinding.bottomNav.setOnItemReselectedListener(item -> {
             // DOJU: tapping Menu while it is already checked must still open the drawer.
