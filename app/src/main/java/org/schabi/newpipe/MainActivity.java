@@ -781,6 +781,9 @@ public class MainActivity extends AppCompatActivity {
             }
         }
         updateBottomNavVisibility();
+        // The framework checks the tapped item after this returns; re-sync
+        // then so the droplet animates to the new tab.
+        mainBinding.bottomNav.post(this::updateBottomNavVisibility);
         return true;
     }
 
@@ -933,6 +936,15 @@ public class MainActivity extends AppCompatActivity {
                 topBar.setVisibility(topBarVisibility);
             }
         }
+        // DOJU: droplet + halftone highlight follows the checked tab.
+        int fxIndex = -1;
+        for (int i = 0; i < mainBinding.bottomNav.getMenu().size(); i++) {
+            if (mainBinding.bottomNav.getMenu().getItem(i).isChecked()) {
+                fxIndex = i;
+                break;
+            }
+        }
+        mainBinding.bottomNavFx.setSelectedTab(fxIndex);
         updateTopBarStyle(false);
     }
 

@@ -52,8 +52,8 @@
     <!-- Miscellaneous -->
     <color name="glass_ripple">#40E84393</color>
     <color name="glass_card_solid">#FFFFFFFF</color>
-    <color name="glass_nav_selected">#FF7AB8</color>
-    <color name="glass_nav_unselected">#B8A6B2</color>
+    <color name="glass_nav_selected">#FFFFFF</color>
+    <color name="glass_nav_unselected">#C9BFD2</color>
     <color name="glass_nav_stroke">#26E84393</color>
     <color name="glass_chip_text_default">#2B1A24</color>
     <color name="queue_background_color">@color/dark_queue_background_color</color>
