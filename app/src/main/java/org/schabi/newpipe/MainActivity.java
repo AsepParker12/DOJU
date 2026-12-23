@@ -401,8 +401,8 @@ public class MainActivity extends AppCompatActivity {
                 .setFrameClearDrawable(new ColorDrawable(ThemeHelper.resolveColorFromAttr(
                         this, R.attr.windowBackground)))
                 .setOverlayColor(ThemeHelper.isLightThemeSelected(this)
-                        ? 0x59FFFFFF : 0x59000000)
-                .setBlurRadius(9f);
+                        ? 0x40FFFFFF : 0x2EFFFFFF)
+                .setBlurRadius(14f);
     }
 
     private void setupTopGlass() {
@@ -763,8 +763,8 @@ public class MainActivity extends AppCompatActivity {
                 .setFrameClearDrawable(new ColorDrawable(ThemeHelper.resolveColorFromAttr(
                         this, R.attr.windowBackground)))
                 .setOverlayColor(ThemeHelper.isLightThemeSelected(this)
-                        ? 0x59FFFFFF : 0x59000000)
-                .setBlurRadius(9f);
+                        ? 0x40FFFFFF : 0x2EFFFFFF)
+                .setBlurRadius(14f);
     }
 
     private void hideToolbarHamburger() {
