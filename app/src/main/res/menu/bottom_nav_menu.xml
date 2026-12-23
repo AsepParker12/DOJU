@@ -3,22 +3,22 @@
 
     <item
         android:id="@+id/nav_home"
-        android:icon="@drawable/ic_home"
+        android:icon="@drawable/ic_nav_home_outline"
         android:title="@string/bottom_nav_home" />
 
     <item
         android:id="@+id/nav_feed"
-        android:icon="@drawable/ic_nav_sparkle"
+        android:icon="@drawable/ic_nav_sparkle_outline"
         android:title="@string/fragment_feed_title" />
 
     <item
         android:id="@+id/nav_live"
-        android:icon="@drawable/ic_live_tv"
+        android:icon="@drawable/ic_nav_live_outline"
         android:title="@string/duration_live" />
 
     <item
         android:id="@+id/nav_bookmarks"
-        android:icon="@drawable/ic_nav_bookmark"
+        android:icon="@drawable/ic_nav_bookmark_outline"
         android:title="@string/bottom_nav_bookmarks" />
 
     <item

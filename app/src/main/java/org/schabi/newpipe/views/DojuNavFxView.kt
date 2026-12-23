@@ -6,11 +6,11 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.RectF
 import android.util.AttributeSet
 import android.view.View
 import android.view.animation.DecelerateInterpolator
 import androidx.core.graphics.PathParser
-import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
@@ -18,11 +18,12 @@ import kotlin.math.sqrt
 
 /**
  * DOJU bottom navigation effects, recreated from the reference video:
- * a coloured droplet hops from the old tab to the new one, a halftone
- * dot field glows behind the active tab, and the active icon fills
- * with that tab's colour. Drawn as a non-clickable overlay above the
- * real BottomNavigationView, so taps, checked state and accessibility
- * stay exactly as they were.
+ * a small coloured droplet appears on top of the newly selected icon,
+ * melts down and fills it with that tab's colour while a halftone dot
+ * field spreads in a rectangle behind it. The previous tab's fill
+ * retreats back into a droplet on top of its icon. Inactive icons stay
+ * white outlines. Drawn as a non-clickable overlay above the real
+ * BottomNavigationView, so taps and checked state stay untouched.
  */
 class DojuNavFxView @JvmOverloads constructor(
     context: Context,
@@ -30,14 +31,14 @@ class DojuNavFxView @JvmOverloads constructor(
 ) : View(context, attrs) {
 
     private val tabColors = intArrayOf(
-        Color.rgb(139, 124, 255), // home, violet
+        Color.rgb(167, 139, 250), // home, violet
         Color.rgb(56, 189, 248),  // feed, blue
         Color.rgb(251, 113, 133), // live, pink
         Color.rgb(250, 204, 21),  // bookmarks, yellow
         Color.rgb(45, 212, 191)   // menu, teal
     )
 
-    // Same path data as the menu icons, in a 24x24 viewport.
+    // Filled versions of the menu icons, in a 24x24 viewport.
     private val iconPaths: List<Path> = listOf(
         "M10,20v-6h4v6h5v-8h3L12,3 2,12h3v8z",
         "M12,2 L13.9,10.1 L22,12 L13.9,13.9 L12,22 L10.1,13.9 L2,12 L10.1,10.1 Z",
@@ -49,7 +50,7 @@ class DojuNavFxView @JvmOverloads constructor(
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
 
     private var selected = 0
-    private var fromIndex = 0
+    private var fromIndex = -1
     private var animProgress = 1f
     private var animator: ValueAnimator? = null
 
@@ -69,17 +70,12 @@ class DojuNavFxView @JvmOverloads constructor(
             invalidate()
             return
         }
-        fromIndex = if (selected < 0) index else selected
+        fromIndex = if (selected < 0 || selected == index) -1 else selected
         selected = index
         animator?.cancel()
-        if (fromIndex == index) {
-            animProgress = 1f
-            invalidate()
-            return
-        }
         animator = ValueAnimator.ofFloat(0f, 1f).apply {
-            duration = 560
-            interpolator = DecelerateInterpolator(1.4f)
+            duration = 720
+            interpolator = DecelerateInterpolator(1.25f)
             addUpdateListener {
                 animProgress = it.animatedValue as Float
                 invalidate()
@@ -95,13 +91,77 @@ class DojuNavFxView @JvmOverloads constructor(
 
     private fun centerX(index: Int): Float = width * (index + 0.5f) / tabColors.size
 
-    private fun blend(a: Int, b: Int, t: Float): Int {
-        fun ch(shift: Int): Int {
-            val av = (a shr shift) and 0xFF
-            val bv = (b shr shift) and 0xFF
-            return (av + (bv - av) * t).toInt()
+    private fun phase(from: Float, to: Float, t: Float): Float =
+        min(1f, max(0f, (t - from) / (to - from)))
+
+    /** Halftone rectangle behind the icon, dots fading towards the edges. */
+    private fun drawHalftone(canvas: Canvas, cx: Float, cy: Float,
+                             color: Int, strength: Float, density: Float) {
+        if (strength <= 0f) return
+        val halfW = 34f * density
+        val halfH = 25f * density
+        val spacing = 5.5f * density
+        paint.style = Paint.Style.FILL
+        paint.color = color
+        var y = cy - halfH
+        var row = 0
+        while (y <= cy + halfH) {
+            var x = cx - halfW + if (row % 2 == 0) 0f else spacing / 2f
+            while (x <= cx + halfW) {
+                val dx = (x - cx) / halfW
+                val dy = (y - cy) / halfH
+                val dist = sqrt(dx * dx + dy * dy)
+                if (dist < 1f) {
+                    val falloff = 1f - dist
+                    paint.alpha = (215 * falloff * strength).toInt()
+                    canvas.drawCircle(x, y, 1.5f * density, paint)
+                }
+                x += spacing
+            }
+            y += spacing
+            row++
         }
-        return Color.rgb(ch(16), ch(8), ch(0))
+        paint.alpha = 255
+    }
+
+    private fun drawFilledIcon(canvas: Canvas, index: Int, cx: Float, cy: Float,
+                               color: Int, scalePop: Float, alpha: Int, density: Float) {
+        val iconSize = 26f * density * scalePop
+        val scale = iconSize / 24f
+        canvas.save()
+        canvas.translate(cx - 12f * scale, cy - 12f * scale)
+        canvas.scale(scale, scale)
+        paint.color = color
+        paint.alpha = alpha
+        if (index == 4) {
+            paint.style = Paint.Style.STROKE
+            paint.strokeWidth = 2.6f
+            paint.strokeCap = Paint.Cap.ROUND
+        } else {
+            paint.style = Paint.Style.FILL
+        }
+        canvas.drawPath(iconPaths[index], paint)
+        canvas.restore()
+        paint.alpha = 255
+        paint.style = Paint.Style.FILL
+    }
+
+    /** Droplet sitting on top of an icon; [size] 0..1 grows it. */
+    private fun drawDroplet(canvas: Canvas, cx: Float, cy: Float,
+                            color: Int, size: Float, density: Float) {
+        if (size <= 0f) return
+        val w = (3f + 5f * size) * density
+        val h = (5f + 9f * size) * density
+        val top = cy - 17f * density
+        paint.style = Paint.Style.FILL
+        paint.color = color
+        val drop = Path().apply {
+            moveTo(cx, top)
+            cubicTo(cx + w, top + h * 0.45f, cx + w * 0.8f, top + h, cx, top + h)
+            cubicTo(cx - w * 0.8f, top + h, cx - w, top + h * 0.45f, cx, top)
+            close()
+        }
+        canvas.drawPath(drop, paint)
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -109,86 +169,36 @@ class DojuNavFxView @JvmOverloads constructor(
         if (selected < 0 || width == 0 || height == 0) return
         val density = resources.displayMetrics.density
         val cy = height / 2f
-        val targetX = centerX(selected)
-        val color = tabColors[selected]
         val t = animProgress
 
-        // Halftone dot field behind the active tab, fading out with distance.
-        val glowRadius = 34f * density
-        val spacing = 7f * density
-        val dotPaint = paint
-        dotPaint.style = Paint.Style.FILL
-        var row = -5
-        while (row <= 5) {
-            var col = -5
-            while (col <= 5) {
-                val dx = col * spacing + if (row % 2 == 0) 0f else spacing / 2f
-                val dy = row * spacing
-                val dist = sqrt(dx * dx + dy * dy)
-                if (dist < glowRadius) {
-                    val falloff = 1f - dist / glowRadius
-                    dotPaint.color = color
-                    dotPaint.alpha = (150 * falloff * falloff * t).toInt()
-                    canvas.drawCircle(targetX + dx, cy + dy,
-                        max(0.6f, 2.1f * density * falloff), dotPaint)
-                }
-                col++
-            }
-            row++
-        }
-        dotPaint.alpha = 255
-
-        // Droplet hopping from the old tab to the new one along an arc.
-        if (t < 1f && fromIndex != selected) {
-            val startX = centerX(fromIndex)
-            val hop = sin(t * Math.PI).toFloat()
-            val dropX = startX + (targetX - startX) * t
-            val dropY = cy - 14f * density - hop * 26f * density
-            val dropColor = blend(tabColors[fromIndex], color, t)
-            val r = (5.5f + 2.5f * hop) * density
-            // Teardrop: circle with a tail pointing back along the travel arc.
-            val dir = if (targetX > startX) 1f else -1f
-            val tailX = dropX - dir * r * (1.1f + hop)
-            val tailY = dropY + r * 0.9f
-            val drop = Path().apply {
-                moveTo(tailX, tailY)
-                quadTo(dropX - dir * r * 0.2f, dropY - r * 1.15f, dropX + dir * r, dropY)
-                quadTo(dropX + dir * r * 0.4f, dropY + r * 1.1f, tailX, tailY)
-                close()
-            }
-            paint.color = dropColor
-            canvas.drawPath(drop, paint)
-            // Small satellite dots trailing the droplet, like the reference.
-            for (i in 1..3) {
-                val back = t - i * 0.07f
-                if (back > 0f) {
-                    val bx = startX + (targetX - startX) * back
-                    val by = cy - 14f * density -
-                        sin(back * Math.PI).toFloat() * 26f * density
-                    paint.alpha = (170 - i * 45)
-                    canvas.drawCircle(bx, by, (3.2f - i * 0.7f) * density, paint)
-                }
-            }
-            paint.alpha = 255
+        // Previous tab: fill retreats, droplet reappears on top, then fades.
+        if (fromIndex >= 0 && t < 1f) {
+            val out = phase(0f, 0.55f, t)
+            val fx = centerX(fromIndex)
+            drawHalftone(canvas, fx, cy, tabColors[fromIndex], 1f - out, density)
+            drawFilledIcon(canvas, fromIndex, fx, cy, tabColors[fromIndex],
+                1f - 0.15f * out, (255 * (1f - out)).toInt(), density)
+            drawDroplet(canvas, fx, cy, tabColors[fromIndex],
+                sin(out * Math.PI).toFloat(), density)
         }
 
-        // Active icon filled with the tab colour, with a small pop on landing.
-        val pop = 1f + 0.22f * sin(min(1f, t) * Math.PI).toFloat() * (1f - t * 0.4f)
-        val iconSize = 24f * density * pop
-        val scale = iconSize / 24f
-        canvas.save()
-        canvas.translate(targetX - 12f * scale, cy - 12f * scale)
-        canvas.scale(scale, scale)
-        paint.color = color
-        if (selected == 4) {
-            paint.style = Paint.Style.STROKE
-            paint.strokeWidth = 2.3f
-            paint.strokeCap = Paint.Cap.ROUND
-        } else {
-            paint.style = Paint.Style.FILL
+        // New tab: droplet lands on top, melts into a full-colour fill,
+        // halftone spreads behind it, then a small settle pop.
+        val cx = centerX(selected)
+        val color = tabColors[selected]
+        val dropIn = phase(0f, 0.38f, t)
+        val fill = phase(0.30f, 0.72f, t)
+        val dots = phase(0.42f, 0.85f, t)
+        drawHalftone(canvas, cx, cy, color, dots, density)
+        if (fill > 0f) {
+            val pop = 0.82f + 0.30f * fill - 0.12f * phase(0.72f, 1f, t)
+            drawFilledIcon(canvas, selected, cx, cy, color, pop,
+                (255 * fill).toInt(), density)
         }
-        canvas.drawPath(iconPaths[selected], paint)
-        canvas.restore()
-        paint.style = Paint.Style.FILL
+        // Droplet is biggest just before the fill takes over, then merges away.
+        val dropSize = sin(min(1f, dropIn * 0.5f + fill * 0.5f) * Math.PI).toFloat()
+        if (t < 1f) {
+            drawDroplet(canvas, cx, cy, color, dropSize, density)
+        }
     }
 }
