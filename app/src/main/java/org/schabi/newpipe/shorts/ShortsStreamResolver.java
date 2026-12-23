@@ -10,6 +10,7 @@ import androidx.annotation.Nullable;
 import org.schabi.newpipe.MainActivity;
 import org.schabi.newpipe.extractor.MediaFormat;
 import org.schabi.newpipe.extractor.stream.AudioStream;
+import org.schabi.newpipe.extractor.stream.AudioTrackType;
 import org.schabi.newpipe.extractor.stream.StreamInfo;
 import org.schabi.newpipe.extractor.stream.VideoStream;
 import org.schabi.newpipe.util.ExtractorHelper;
@@ -333,11 +334,27 @@ public final class ShortsStreamResolver {
 
     private static boolean isBetterAudio(@NonNull final AudioStream candidate,
                                          @NonNull final AudioStream current) {
+        // DOJU: always the video's original audio, never an auto-dubbed track.
+        final int candidateRank = audioTrackRank(candidate);
+        final int currentRank = audioTrackRank(current);
+        if (candidateRank != currentRank) {
+            return candidateRank > currentRank;
+        }
         final boolean candidateM4a = candidate.getFormat() == MediaFormat.M4A;
         final boolean currentM4a = current.getFormat() == MediaFormat.M4A;
         if (candidateM4a != currentM4a) {
             return candidateM4a;
         }
         return candidate.getAverageBitrate() > current.getAverageBitrate();
+    }
+
+    private static int audioTrackRank(@NonNull final AudioStream stream) {
+        final AudioTrackType type = stream.getAudioTrackType();
+        if (type == AudioTrackType.ORIGINAL) {
+            return 2;
+        }
+        // Untyped tracks are the only track on most videos; dubbed,
+        // descriptive and secondary tracks rank below them.
+        return type == null ? 1 : 0;
     }
 }
