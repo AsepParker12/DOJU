@@ -2,12 +2,15 @@ package org.schabi.newpipe.livechat;
 
 import android.content.Context;
 import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
+import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.ColorUtils;
 import androidx.recyclerview.widget.RecyclerView;
 
 import org.schabi.newpipe.R;
@@ -32,6 +35,10 @@ import java.util.Set;
 public final class LiveChatAdapter extends RecyclerView.Adapter<LiveChatAdapter.ChatViewHolder> {
     static final int MAX_ITEMS = 200;
     static final int MAX_BATCH_ITEMS = 100;
+    private static final int[] NAME_COLORS = {
+        0xFFE53935, 0xFFD81B60, 0xFF8E24AA, 0xFF5E35B1, 0xFF1E88E5,
+        0xFF00897B, 0xFF43A047, 0xFFF4511E, 0xFF039BE5, 0xFFC08400,
+    };
 
     private final List<LiveChatItem> items = new ArrayList<>();
     private final Set<String> seenIds = new LinkedHashSet<>();
@@ -131,9 +138,7 @@ public final class LiveChatAdapter extends RecyclerView.Adapter<LiveChatAdapter.
                         item.getAuthorPhotoUrl());
             }
 
-            binding.liveChatAuthor.setText(item.getAuthorName());
-            binding.liveChatAuthor.setTextColor(authorColor(context, item));
-
+            binding.liveChatAuthor.setText(authorLabel(item));
             if (item.getType() == LiveChatItem.Type.PAID
                     && item.getPaidAmountText() != null) {
                 binding.liveChatAmount.setVisibility(View.VISIBLE);
@@ -158,10 +163,59 @@ public final class LiveChatAdapter extends RecyclerView.Adapter<LiveChatAdapter.
                 binding.liveChatMessage.setText(item.getMessageText());
             }
 
-            final int background = item.getType() == LiveChatItem.Type.PAID
+            paint(context, item);
+        }
+
+        /** DOJU: a tinted bubble per author, a solid card for paid messages. */
+        private void paint(@NonNull final Context context, @NonNull final LiveChatItem item) {
+            final int author = authorColor(context, item);
+            final int paid = item.getType() == LiveChatItem.Type.PAID
                     ? item.getPaidBackgroundColor() : 0;
-            binding.getRoot().setBackgroundColor(background == 0
-                    ? Color.TRANSPARENT : background);
+            final int fill;
+            if (paid != 0) {
+                fill = paid | 0xFF000000;
+            } else if (item.getType() == LiveChatItem.Type.MEMBERSHIP) {
+                fill = withAlpha(ContextCompat.getColor(context,
+                        R.color.live_chat_author_member), 0x55);
+            } else {
+                fill = withAlpha(author, item.isAuthorOwner() || item.isAuthorModerator()
+                        ? 0x40 : 0x1F);
+            }
+            final GradientDrawable bubble = new GradientDrawable();
+            bubble.setCornerRadius(14 * context.getResources().getDisplayMetrics().density);
+            bubble.setColor(fill);
+            binding.liveChatBubble.setBackground(bubble);
+
+            // Recycled rows: always set every colour.
+            final TypedValue value = new TypedValue();
+            context.getTheme().resolveAttribute(android.R.attr.textColorPrimary, value, true);
+            final int normalText = value.resourceId != 0
+                    ? ContextCompat.getColor(context, value.resourceId) : value.data;
+            final int paidText = ColorUtils.calculateLuminance(fill) > 0.4
+                    ? Color.BLACK : Color.WHITE;
+            final int text = paid != 0 ? paidText : normalText;
+            binding.liveChatMessage.setTextColor(text);
+            binding.liveChatAuthor.setTextColor(paid != 0 ? paidText : author);
+            binding.liveChatAmount.setTextColor(text);
+            binding.liveChatTime.setTextColor(withAlpha(text, 0x99));
+        }
+
+        private int withAlpha(final int color, final int alpha) {
+            return (color & 0x00FFFFFF) | (alpha << 24);
+        }
+
+        private String authorLabel(@NonNull final LiveChatItem item) {
+            final String name = item.getAuthorName();
+            if (item.isAuthorOwner()) {
+                return "\uD83D\uDC51 " + name;
+            }
+            if (item.isAuthorModerator()) {
+                return "\uD83D\uDD27 " + name;
+            }
+            if (item.isAuthorMember()) {
+                return "\u2B50 " + name;
+            }
+            return item.isAuthorVerified() ? name + " \u2713" : name;
         }
 
         private int authorColor(@NonNull final Context context,
@@ -175,7 +229,9 @@ public final class LiveChatAdapter extends RecyclerView.Adapter<LiveChatAdapter.
             if (item.isAuthorMember()) {
                 return ContextCompat.getColor(context, R.color.live_chat_author_member);
             }
-            return ContextCompat.getColor(context, R.color.live_chat_author_default);
+            // Same viewer, same colour.
+            return NAME_COLORS[Math.floorMod(item.getAuthorChannelId().hashCode(),
+                    NAME_COLORS.length)];
         }
     }
 }

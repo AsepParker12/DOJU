@@ -44,7 +44,7 @@
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|center_horizontal"
         android:layout_marginBottom="12dp"
-        android:background="@android:color/darker_gray"
+        android:background="@drawable/doju_chat_ended_bg"
         android:paddingStart="12dp"
         android:paddingTop="6dp"
         android:paddingEnd="12dp"
@@ -55,6 +55,8 @@
 
     <Button
         android:id="@+id/live_chat_jump_latest"
+        android:backgroundTint="@color/doju_orange"
+        android:textColor="@android:color/white"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|end"

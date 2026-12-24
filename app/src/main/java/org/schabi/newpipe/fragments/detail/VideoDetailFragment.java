@@ -2555,8 +2555,8 @@ public final class VideoDetailFragment
         final RelativeLayout.LayoutParams metadataParams =
                 (RelativeLayout.LayoutParams) binding.overlayMetadataLayout
                         .getLayoutParams();
-        metadataParams.setMarginStart(Math.round(miniHeight * 16f / 9f)
-                - binding.overlayThumbnail.getLayoutParams().width);
+        metadataParams.setMarginStart(Math.round(miniHeight * 16f / 9f
+                + 8 * getResources().getDisplayMetrics().density));
         binding.overlayMetadataLayout.setLayoutParams(metadataParams);
     }
 
@@ -2685,6 +2685,7 @@ public final class VideoDetailFragment
             bottomSheetBehavior.setPeekHeight(peekHeight);
             if (bottomSheetState == BottomSheetBehavior.STATE_COLLAPSED) {
                 binding.overlayLayout.setAlpha(MAX_OVERLAY_ALPHA);
+                setSheetContentHidden(true);
             } else if (bottomSheetState == BottomSheetBehavior.STATE_EXPANDED) {
                 binding.overlayLayout.setAlpha(0);
                 setOverlayElementsClickable(false);
@@ -2707,6 +2708,7 @@ public final class VideoDetailFragment
                         cleanUp();
                         break;
                     case BottomSheetBehavior.STATE_EXPANDED:
+                        setSheetContentHidden(false);
                         binding.detailContentRootLayout.setVisibility(View.VISIBLE);
                         binding.viewPager.setVisibility(View.VISIBLE);
                         updateTabLayoutVisibility();
@@ -2739,6 +2741,7 @@ public final class VideoDetailFragment
                                     .ifPresent(MainPlayerUi::closeSettingsSheet);
                         }
                         binding.detailContentRootLayout.setVisibility(View.INVISIBLE);
+                        setSheetContentHidden(true);
                         binding.viewPager.setVisibility(View.INVISIBLE);
                         updateTabLayoutVisibility();
                         moveFocusToMainFragment(true);
@@ -2758,6 +2761,7 @@ public final class VideoDetailFragment
                         break;
                     case BottomSheetBehavior.STATE_DRAGGING:
                     case BottomSheetBehavior.STATE_SETTLING:
+                        setSheetContentHidden(false);
                         // DOJU: when the user starts pulling the mini player
                         // up, move the video surface back to the full player
                         // right away, so the expanding area shows the video
@@ -2788,6 +2792,9 @@ public final class VideoDetailFragment
                 // DOJU: past this point the sheet is clearly heading for
                 // the expanded state: the video must be back in the full
                 // player (no-op while it already is there).
+                if (slideOffset > 0) {
+                    setSheetContentHidden(false);
+                }
                 if (slideOffset > 0.35f) {
                     detachSurfaceFromMiniPlayer();
                 }
@@ -2796,6 +2803,7 @@ public final class VideoDetailFragment
         };
 
         bottomSheetBehavior.addBottomSheetCallback(bottomSheetCallback);
+        setupMiniPlayerSwipeUp();
 
         // User opened a new page and the player will hide itself
         activity.getSupportFragmentManager().addOnBackStackChangedListener(() -> {
@@ -2803,6 +2811,37 @@ public final class VideoDetailFragment
                 bottomSheetBehavior.setState(BottomSheetBehavior.STATE_COLLAPSED);
             }
         });
+    }
+
+    /** DOJU: while collapsed only the mini card is drawn and touchable. */
+    private void setSheetContentHidden(final boolean hidden) {
+        if (binding == null) {
+            return;
+        }
+        binding.detailThumbnailRootLayout.setVisibility(hidden ? View.INVISIBLE : View.VISIBLE);
+        binding.getRoot().setBackgroundColor(hidden ? Color.TRANSPARENT
+                : ThemeHelper.resolveColorFromAttr(requireContext(), R.attr.windowBackground));
+    }
+
+    /** DOJU: pulling the mini player up always opens the full player. */
+    @SuppressLint("ClickableViewAccessibility")
+    private void setupMiniPlayerSwipeUp() {
+        final float[] downY = new float[1];
+        final float slop = 24 * getResources().getDisplayMetrics().density;
+        final View.OnTouchListener swipeUp = (view, event) -> {
+            if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
+                downY[0] = event.getRawY();
+            } else if (event.getActionMasked() == MotionEvent.ACTION_MOVE
+                    && downY[0] - event.getRawY() > slop
+                    && bottomSheetBehavior.getState() == BottomSheetBehavior.STATE_COLLAPSED) {
+                view.cancelLongPress();
+                bottomSheetBehavior.setState(BottomSheetBehavior.STATE_EXPANDED);
+            }
+            return false;
+        };
+        binding.overlayMetadataLayout.setOnTouchListener(swipeUp);
+        binding.overlayThumbnail.setOnTouchListener(swipeUp);
+        binding.overlayVideoContainer.setOnTouchListener(swipeUp);
     }
 
     private void updateOverlayPlayQueueButtonVisibility() {

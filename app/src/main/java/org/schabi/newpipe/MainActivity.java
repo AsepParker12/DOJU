@@ -949,8 +949,9 @@ public class MainActivity extends AppCompatActivity {
                     + ((ViewGroup.MarginLayoutParams)
                             mainBinding.bottomBlurFrame.getLayoutParams()).bottomMargin;
         }
-        final float lift = topLevel && playerPresent
-                ? -(barFootprint + Math.round(10 * density))
+        final float lift = playerPresent
+                ? -(topLevel ? barFootprint + Math.round(10 * density)
+                        : Math.round(14 * density))
                         * (1f - Math.max(playerSlideOffset, 0f)) : 0f;
         mainBinding.fragmentPlayerHolder.setTranslationY(lift);
         // DOJU: no solid strip under the bar: content scrolls behind the
