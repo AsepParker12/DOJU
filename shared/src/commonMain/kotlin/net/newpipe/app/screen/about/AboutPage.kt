@@ -115,7 +115,7 @@ fun AboutPageContent(
         }
 
         // Links about NewPipe
-        items(items = links, key = { link -> link.url }) { link ->
+        items(items = links, key = { link -> link.title }) { link ->
             LinkListItem(
                 link = link,
                 onAction = { onOpenUrl(link.url) }
