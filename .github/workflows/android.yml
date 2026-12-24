@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       publish_release:
-        description: "Publish GitHub Release v2.0.17"
+        description: "Publish GitHub Release v2.0.18"
         type: boolean
         default: false
 
@@ -51,30 +51,30 @@ jobs:
             --ks-key-alias ysync \
             --ks-pass env:KEYSTORE_PASSWORD \
             --key-pass env:KEYSTORE_PASSWORD \
-            --out DOJU-2.0.17.apk aligned.apk
-          "$BT/apksigner" verify --print-certs DOJU-2.0.17.apk
-          sha256sum DOJU-2.0.17.apk > DOJU-2.0.17.apk.sha256
-          ls -lh DOJU-2.0.17.apk
+            --out DOJU-2.0.18.apk aligned.apk
+          "$BT/apksigner" verify --print-certs DOJU-2.0.18.apk
+          sha256sum DOJU-2.0.18.apk > DOJU-2.0.18.apk.sha256
+          ls -lh DOJU-2.0.18.apk
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: DOJU-2.0.17
+          name: DOJU-2.0.18
           path: |
-            DOJU-2.0.17.apk
-            DOJU-2.0.17.apk.sha256
+            DOJU-2.0.18.apk
+            DOJU-2.0.18.apk.sha256
 
       - name: Publish GitHub Release
         if: ${{ inputs.publish_release }}
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v2.0.17
-          name: DOJU v2.0.17
+          tag_name: v2.0.18
+          name: DOJU v2.0.18
           files: |
-            DOJU-2.0.17.apk
-            DOJU-2.0.17.apk.sha256
+            DOJU-2.0.18.apk
+            DOJU-2.0.18.apk.sha256
           body: |
-            **DOJU 2.0.17**, a brand new app with the same YouTube inside.
+            **DOJU 2.0.18**, a brand new app with the same YouTube inside.
 
             - New name and logo: DOJU, orange on cream
             - New opening animation, recreated from the DOJU logo video
@@ -85,7 +85,7 @@ jobs:
             - Fixed: the navigation effects layer stretched the black bar over the whole screen in 2.0.2
             - Bottom navigation redone to match the reference video: a droplet melts into the active icon and fills it with colour over a halftone dot field, other icons stay white outlines on a translucent glass pill
             - Bottom navigation now in Alqurany style: light glass capsule, sliding dark indicator, icon plus label, and the droplet rises above the icon before melting in
-            - DOJU 2.0.17: real liquid glass floating bars, droplet navigation that jumps between tabs, Shorts tab, DOJU logo on Home and app icon
+            - DOJU 2.0.18: real liquid glass floating bars, droplet navigation that jumps between tabs, Shorts tab, DOJU logo on Home and app icon
             - Top and bottom glass bars are more transparent now, content shows through the blur
             - Shorts follows the app theme now instead of forcing a black background
             - Empty pages show the DOJU logo instead of the shrug emoticon
@@ -106,4 +106,4 @@ jobs:
             - Settings sheet closes with the controls and never follows into the mini player
             - DOJU installs as a new app next to Y-SYNC and starts clean, with its own subscriptions and history
 
-            Install: download `DOJU-2.0.17.apk` below and open it on your Android phone.
+            Install: download `DOJU-2.0.18.apk` below and open it on your Android phone.
