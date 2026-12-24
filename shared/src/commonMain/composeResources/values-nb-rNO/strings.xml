@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="navigate_back">Tilbake</string>
-    <string name="title_activity_about">Om Y-SYNC</string>
+    <string name="title_activity_about">Om DOJU</string>
     <string name="title_licenses">Tredjepartslisenser</string>
     <string name="license">Av %1$s under %2$s</string>
     <string name="tab_about">Om og ofte stilte spørsmål</string>
@@ -11,14 +11,14 @@
     <string name="contribution_encouragement">Uansett om du har idéer om: oversettelse, designendringer, kodeforbedring, eller virkelig tunge kodeendringer så er hjelp alltid velkommen. Jo mer som blir gjort, jo bedre blir det!</string>
     <string name="view_on_github">Se på GitHub</string>
     <string name="donation_title">Donér</string>
-    <string name="donation_encouragement">Y-SYNC utvikles av bidragsytere som bruker fritiden sin på å gi deg den beste brukeropplevelsen. Gi tilbake til miljøet for å hjelpe utviklerne med å gjøre Y-SYNC enda bedre mens de nyter en kopp kaffe.</string>
+    <string name="donation_encouragement">DOJU utvikles av bidragsytere som bruker fritiden sin på å gi deg den beste brukeropplevelsen. Gi tilbake til miljøet for å hjelpe utviklerne med å gjøre DOJU enda bedre mens de nyter en kopp kaffe.</string>
     <string name="give_back">Gi tilbake</string>
     <string name="website_title">Nettside</string>
-    <string name="website_encouragement">Besøk Y-SYNC-nettsiden for mer info og nyheter.</string>
-    <string name="privacy_policy_title">Y-SYNCs personvernerklæring</string>
-    <string name="privacy_policy_encouragement">Y-SYNC-prosjektet tar personvernet ditt veldig seriøst. Derfor samler ikke appen inn noe data uten ditt samtykke.\nY-SYNCs personvernerklæring forklarer i detalj hvilke data som sendes og lagres når du sender en kræsjrapport.</string>
+    <string name="website_encouragement">Besøk DOJU-nettsiden for mer info og nyheter.</string>
+    <string name="privacy_policy_title">DOJUs personvernerklæring</string>
+    <string name="privacy_policy_encouragement">DOJU-prosjektet tar personvernet ditt veldig seriøst. Derfor samler ikke appen inn noe data uten ditt samtykke.\nDOJUs personvernerklæring forklarer i detalj hvilke data som sendes og lagres når du sender en kræsjrapport.</string>
     <string name="read_privacy_policy">Les personvernerklæring</string>
-    <string name="app_license_title">Y-SYNCs lisens</string>
+    <string name="app_license_title">DOJUs lisens</string>
     <string name="read_full_license">Les lisens</string>
     <string name="faq_title">Ofte stilte spørsmål</string>
     <string name="faq_description">Hvis du har problemer med å bruke appen, sørg for å sjekke ut disse svarene på vanlige spørsmål!</string>
