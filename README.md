@@ -1,10 +1,12 @@
 # DOJU
 
-**Your YouTube, premium-style, free and open source.**
+**DOJU is a free, lightweight YouTube player app for Android.**
+Watch videos, live streams, and Shorts without ads, play audio in the
+background with the screen off, use popup / picture-in-picture mode,
+and download videos and audio to your device, up to 4K. No Google
+account needed, subscriptions and history stay on your device.
 
-DOJU is a lightweight YouTube client for Android. Watch videos and
-**live streams while they are on air** (not just replays), with the
-features that are normally locked behind a paywall:
+Features:
 
 - **No ads**
 - **Background playback**, keep listening with the screen off
@@ -13,12 +15,20 @@ features that are normally locked behind a paywall:
 - **Live streams**, watch broadcasts live, with rewind up to 4 hours
 - **Shorts** feed, resolutions up to **4K**, subtitles, playlists,
   local subscriptions and history
-- No Google account needed, subscriptions and history stay on your device
 
 Also supports SoundCloud, media.ccc.de, PeerTube and Bandcamp.
 
+> **Note:** DOJU is a personal project, made for myself. If you want
+> to use it too, you are welcome to, just grab the APK below.
+
 DOJU is a new app, separate from Y-SYNC. It installs alongside it and
 starts with its own subscriptions and history.
+
+## Based on NewPipe
+
+DOJU is built on [NewPipe](https://github.com/TeamNewPipe/NewPipe),
+the libre streaming app by Team NewPipe. Credit for the original app
+goes to them.
 
 ## Download
 
