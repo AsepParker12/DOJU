@@ -489,6 +489,9 @@ public class MainActivity extends AppCompatActivity {
                 || fragment instanceof VideoDetailFragment
                 || isHostedInPlayerSheet(fragment)
                 || isHostedInChannelPage(fragment)) {
+            if (isHostedInChannelPage(fragment) && findTopScrollView(view) != null) {
+                applyBottomNavInset(findTopScrollView(view));
+            }
             return;
         }
         if (fragment instanceof ShortsFragment) {
@@ -565,7 +568,9 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
         target.setPadding(target.getPaddingLeft(), target.getPaddingTop(),
-                target.getPaddingRight(), target.getPaddingBottom() + bottomNavInsetPx());
+                target.getPaddingRight(), target.getPaddingBottom() + bottomNavInsetPx()
+                        // and clear of the mini player floating above the bar
+                        + getResources().getDimensionPixelSize(R.dimen.mini_player_height));
         ((ViewGroup) target).setClipToPadding(false);
     }
 

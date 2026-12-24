@@ -31,10 +31,40 @@ public class CustomBottomSheetBehavior extends BottomSheetBehavior<FrameLayout> 
             R.id.itemsListPanel, R.id.view_pager, R.id.tab_layout, R.id.bottomControls,
             R.id.playPauseButton, R.id.playPreviousButton, R.id.playNextButton);
 
+    /**
+     * DOJU: the mini player is lifted above the bottom bar with translationY, but the
+     * drag helper only knows the untranslated position, so touches on the visible card
+     * missed the sheet and it could not be dragged. Give it layout coordinates.
+     */
+    private static MotionEvent toLayoutCoordinates(final View child, final MotionEvent event) {
+        final MotionEvent copy = MotionEvent.obtain(event);
+        copy.offsetLocation(0, -child.getTranslationY());
+        return copy;
+    }
+
+    @Override
+    public boolean onTouchEvent(@NonNull final CoordinatorLayout parent,
+                                @NonNull final FrameLayout child,
+                                @NonNull final MotionEvent event) {
+        final MotionEvent adjusted = toLayoutCoordinates(child, event);
+        final boolean handled = super.onTouchEvent(parent, child, adjusted);
+        adjusted.recycle();
+        return handled;
+    }
+
     @Override
     public boolean onInterceptTouchEvent(@NonNull final CoordinatorLayout parent,
                                          @NonNull final FrameLayout child,
                                          @NonNull final MotionEvent event) {
+        final MotionEvent adjusted = toLayoutCoordinates(child, event);
+        final boolean intercept = interceptSheetTouch(parent, child, adjusted);
+        adjusted.recycle();
+        return intercept;
+    }
+
+    private boolean interceptSheetTouch(@NonNull final CoordinatorLayout parent,
+                                        @NonNull final FrameLayout child,
+                                        @NonNull final MotionEvent event) {
         // Drop following when action ends
         if (event.getAction() == MotionEvent.ACTION_CANCEL
                 || event.getAction() == MotionEvent.ACTION_UP) {

@@ -2425,14 +2425,10 @@ public final class VideoDetailFragment
      * @param showMore whether main fragment should be expanded or not
      */
     private void manageSpaceAtTheBottom(final boolean showMore) {
-        final int peekHeight = getResources().getDimensionPixelSize(R.dimen.mini_player_height);
         final ViewGroup holder = requireActivity().findViewById(R.id.fragment_holder);
-        final int newBottomPadding;
-        if (showMore) {
-            newBottomPadding = 0;
-        } else {
-            newBottomPadding = peekHeight;
-        }
+        // DOJU: never reserve a strip for the floating mini player: it showed up as a
+        // blank bar. Lists have their own bottom inset and scroll behind it.
+        final int newBottomPadding = 0;
         if (holder.getPaddingBottom() == newBottomPadding) {
             return;
         }
@@ -2803,7 +2799,6 @@ public final class VideoDetailFragment
         };
 
         bottomSheetBehavior.addBottomSheetCallback(bottomSheetCallback);
-        setupMiniPlayerSwipeUp();
 
         // User opened a new page and the player will hide itself
         activity.getSupportFragmentManager().addOnBackStackChangedListener(() -> {
@@ -2821,27 +2816,6 @@ public final class VideoDetailFragment
         binding.detailThumbnailRootLayout.setVisibility(hidden ? View.INVISIBLE : View.VISIBLE);
         binding.getRoot().setBackgroundColor(hidden ? Color.TRANSPARENT
                 : ThemeHelper.resolveColorFromAttr(requireContext(), R.attr.windowBackground));
-    }
-
-    /** DOJU: pulling the mini player up always opens the full player. */
-    @SuppressLint("ClickableViewAccessibility")
-    private void setupMiniPlayerSwipeUp() {
-        final float[] downY = new float[1];
-        final float slop = 24 * getResources().getDisplayMetrics().density;
-        final View.OnTouchListener swipeUp = (view, event) -> {
-            if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
-                downY[0] = event.getRawY();
-            } else if (event.getActionMasked() == MotionEvent.ACTION_MOVE
-                    && downY[0] - event.getRawY() > slop
-                    && bottomSheetBehavior.getState() == BottomSheetBehavior.STATE_COLLAPSED) {
-                view.cancelLongPress();
-                bottomSheetBehavior.setState(BottomSheetBehavior.STATE_EXPANDED);
-            }
-            return false;
-        };
-        binding.overlayMetadataLayout.setOnTouchListener(swipeUp);
-        binding.overlayThumbnail.setOnTouchListener(swipeUp);
-        binding.overlayVideoContainer.setOnTouchListener(swipeUp);
     }
 
     private void updateOverlayPlayQueueButtonVisibility() {
