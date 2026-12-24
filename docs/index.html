@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DOJU, pemutar YouTube tanpa iklan</title>
+<meta name="description" content="DOJU adalah aplikasi pemutar YouTube gratis untuk Android: tanpa iklan, putar di latar belakang, unduh video, Shorts, dan live. Dibangun dari NewPipe.">
+<style>
+:root{--orange:#FC7E34;--cream:#F7F3E3;--ink:#2b1a12}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--cream);color:var(--ink)}
+main{max-width:720px;margin:0 auto;padding:48px 20px 64px;text-align:center}
+.logo{display:inline-block;background:var(--orange);color:var(--cream);font-weight:900;font-size:64px;letter-spacing:2px;padding:18px 34px;border-radius:28px}
+h1{font-size:28px;margin:28px 0 8px}p{line-height:1.6;color:#5a463a}
+.btn{display:inline-block;margin-top:20px;background:var(--orange);color:#fff;font-weight:700;font-size:18px;padding:16px 36px;border-radius:999px;text-decoration:none}
+.btn:active{transform:scale(.98)}
+.note{margin:28px auto 0;background:#fff;border:1px solid #f0ddc8;border-radius:16px;padding:16px 20px;text-align:left}
+ul{text-align:left;line-height:1.9;margin:24px auto;max-width:460px}
+footer{margin-top:40px;font-size:14px;color:#8a7263}
+a{color:var(--orange)}
+</style>
+</head>
+<body>
+<main>
+<div class="logo">DOJU</div>
+<h1>Pemutar YouTube tanpa iklan buat Android</h1>
+<p>Nonton video, live, dan Shorts tanpa iklan. Putar audio di latar belakang walau layar mati, mode popup, dan unduh video sampai 4K. Tanpa akun Google, langganan dan riwayat tersimpan di HP kamu.</p>
+<a class="btn" id="dl" href="https://github.com/AsepParker12/DOJU/releases/latest">Unduh DOJU</a>
+<script>fetch("https://api.github.com/repos/AsepParker12/DOJU/releases/latest").then(r=>r.json()).then(j=>{var a=(j.assets||[]).find(x=>x.name.endsWith(".apk"));if(a){var b=document.getElementById("dl");b.href=a.browser_download_url;b.textContent="Unduh DOJU "+j.tag_name.replace(/^v/,"");}}).catch(()=>{});</script>
+<ul>
+<li>Tanpa iklan</li>
+<li>Putar di latar belakang, layar mati tetap bunyi</li>
+<li>Popup / picture-in-picture</li>
+<li>Unduh video dan audio sampai 4K</li>
+<li>Live stream dan Shorts, audio original</li>
+</ul>
+<div class="note"><strong>Catatan:</strong> DOJU ini proyek pribadi, dibuat buat saya sendiri. Kalau mau pakai juga, silakan, unduh saja APK-nya di atas.</div>
+<footer>DOJU dibangun dari <a href="https://github.com/TeamNewPipe/NewPipe">NewPipe</a> buatan Team NewPipe. Kredit untuk aplikasi aslinya untuk mereka.<br>Lisensi GPL-3.0. Kode sumber di <a href="https://github.com/AsepParker12/DOJU">GitHub</a>.</footer>
+</main>
+</body>
+</html>
