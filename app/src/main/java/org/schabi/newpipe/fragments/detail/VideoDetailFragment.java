@@ -1028,7 +1028,7 @@ public final class VideoDetailFragment
                 final int description = tabContentDescriptions.get(i);
                 // DOJU: words instead of icons, like YouTube.
                 tab.setText(description == R.string.related_items_tab_description
-                        ? R.string.exo_controls_next_description : description);
+                        ? R.string.doju_next_tab : description);
                 tab.setContentDescription(tabContentDescriptions.get(i));
             }
         }
