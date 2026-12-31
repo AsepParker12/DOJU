@@ -125,6 +125,7 @@ import org.schabi.newpipe.player.ui.PopupPlayerUi;
 import org.schabi.newpipe.player.ui.VideoPlayerUi;
 import org.schabi.newpipe.util.DependentPreferenceHelper;
 import org.schabi.newpipe.util.ExtractorHelper;
+import org.schabi.newpipe.util.InfoCache;
 import org.schabi.newpipe.util.ListHelper;
 import org.schabi.newpipe.util.NavigationHelper;
 import org.schabi.newpipe.util.SerializedCache;
@@ -204,13 +205,13 @@ public final class Player implements PlaybackListener, Listener {
     @Nullable
     private MediaItemTag currentMetadata;
     /**
-     * The stream URL that already used its one silent decoder-error reload
+     * The stream URL that already used its one silent fresh-stream reload
      * (see {@link #onPlayerError(PlaybackException)}). Keyed by URL, so a
      * stream change re-arms the retry; cleared when playback reaches
      * {@code STATE_READY}, so a later failure counts as a new incident.
      */
     @Nullable
-    private String decodingRetriedForUrl;
+    private String streamReloadRetriedForUrl;
     @Nullable
     private Bitmap currentThumbnail;
     @Nullable
@@ -1110,7 +1111,7 @@ public final class Player implements PlaybackListener, Listener {
             case com.google.android.exoplayer2.Player.STATE_READY: //3
                 // Playback is flowing: a decoder error from here on is a new
                 // incident, so re-arm its one silent reload (see onPlayerError).
-                decodingRetriedForUrl = null;
+                streamReloadRetriedForUrl = null;
                 if (!isPrepared) {
                     isPrepared = true;
                     onPrepared(playWhenReady);
@@ -1591,8 +1592,16 @@ public final class Player implements PlaybackListener, Listener {
             case ERROR_CODE_PARSING_MANIFEST_MALFORMED:
             case ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED:
             case ERROR_CODE_PARSING_MANIFEST_UNSUPPORTED:
-                // Source errors, signal on playQueue and move on:
-                if (!exoPlayerIsNull() && playQueue != null) {
+                // Source errors on the next video are often a stale,
+                // preloaded stream URL (403/expired after the previous
+                // video played for a long time). Evict the cached stream
+                // info and reload once with fresh URLs, like reopening
+                // the app does, instead of erroring out immediately.
+                if (trySilentFreshStreamReload()) {
+                    isCatchableException = true;
+                    suppressNotification = true;
+                } else if (!exoPlayerIsNull() && playQueue != null) {
+                    // Still failing with fresh URLs: signal and move on.
                     playQueue.error();
                 }
                 break;
@@ -1618,20 +1627,23 @@ public final class Player implements PlaybackListener, Listener {
                 // down. The retry is silent (catchable: no error
                 // notification); a second failure of the same stream falls
                 // through to the regular shutdown + notification.
-                final String streamUrl = currentMetadata == null
-                        ? null : currentMetadata.getStreamUrl();
-                if (streamUrl != null && !streamUrl.equals(decodingRetriedForUrl)) {
-                    decodingRetriedForUrl = streamUrl;
+                if (trySilentFreshStreamReload()) {
                     isCatchableException = true;
-                    setRecovery();
-                    reloadPlayQueueManager();
                 } else {
                     onPlaybackShutdown();
                 }
                 break;
             default:
-                // API, remote and renderer errors belong here:
-                onPlaybackShutdown();
+                // API, remote and renderer errors belong here. A stale
+                // renderer/surface after the previous video ended can
+                // land here too, so try one silent fresh reload before
+                // shutting playback down.
+                if (trySilentFreshStreamReload()) {
+                    isCatchableException = true;
+                    suppressNotification = true;
+                } else {
+                    onPlaybackShutdown();
+                }
                 break;
         }
 
@@ -1642,6 +1654,45 @@ public final class Player implements PlaybackListener, Listener {
         if (fragmentListener != null) {
             fragmentListener.onPlayerError(error, isCatchableException);
         }
+    }
+
+    /**
+     * One silent recovery attempt per stream: drop the cached stream info
+     * (whose stream URLs may be expired, e.g. the next video was preloaded
+     * while the previous one played) and reload the play queue manager so
+     * fresh URLs are extracted, without leaving the app.
+     *
+     * @return whether the reload was started
+     */
+    private boolean trySilentFreshStreamReload() {
+        if (exoPlayerIsNull() || playQueue == null) {
+            return false;
+        }
+        final PlayQueueItem item = playQueue.getItem();
+        final String streamUrl = item != null ? item.getUrl()
+                : currentMetadata == null ? null : currentMetadata.getStreamUrl();
+        if (streamUrl == null || streamUrl.equals(streamReloadRetriedForUrl)) {
+            return false;
+        }
+        streamReloadRetriedForUrl = streamUrl;
+        if (item != null) {
+            InfoCache.getInstance().removeInfo(item.getServiceId(), item.getUrl(),
+                    InfoCache.Type.STREAM);
+            if (currentMetadata != null
+                    && streamUrl.equals(currentMetadata.getStreamUrl())) {
+                // Same stream was playing: resume where it failed.
+                setRecovery();
+            } else {
+                // Failure while switching to this stream: start it fresh,
+                // do not carry over the previous video's end position.
+                setRecovery(playQueue.getIndex(), 0);
+            }
+        } else {
+            setRecovery();
+        }
+        onBuffering();
+        reloadPlayQueueManager();
+        return true;
     }
 
     private void createErrorNotification(@NonNull final PlaybackException error) {
