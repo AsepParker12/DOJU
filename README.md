@@ -1,6 +1,6 @@
-# DOJU
+# PLAYMORE
 
-**DOJU is a free, lightweight YouTube player app for Android.**
+**PLAYMORE is a free, lightweight YouTube player app for Android.**
 Watch videos, live streams, and Shorts without ads, play audio in the
 background with the screen off, use popup / picture-in-picture mode,
 and download videos and audio to your device, up to 4K. No Google
@@ -18,15 +18,15 @@ Features:
 
 Also supports SoundCloud, media.ccc.de, PeerTube and Bandcamp.
 
-> **Note:** DOJU is a personal project, made for myself. If you want
+> **Note:** PLAYMORE is a personal project, made for myself. If you want
 > to use it too, you are welcome to, just grab the APK below.
 
-DOJU is a new app, separate from Y-SYNC. It installs alongside it and
+PLAYMORE is a new app, separate from Y-SYNC. It installs alongside it and
 starts with its own subscriptions and history.
 
 ## Based on NewPipe
 
-DOJU is built on [NewPipe](https://github.com/TeamNewPipe/NewPipe),
+PLAYMORE is built on [NewPipe](https://github.com/TeamNewPipe/NewPipe),
 the libre streaming app by Team NewPipe. Credit for the original app
 goes to them.
 
@@ -36,5 +36,5 @@ Get the latest APK from the [Releases](https://github.com/AsepParker12/DOJU/rele
 
 ## License
 
-DOJU is free software licensed under the **GNU General Public License v3.0**.
+PLAYMORE is free software licensed under the **GNU General Public License v3.0**.
 See the [LICENSE](LICENSE) file for the full license text.

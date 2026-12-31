@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- DOJU card: white, big rounded corners, soft pink edge.
+<!-- PLAYMORE card: white, big rounded corners, soft pink edge.
      Keep the 24dp radius in sync with glass_card_ripple's mask. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <corners android:radius="24dp" />

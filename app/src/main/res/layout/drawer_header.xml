@@ -21,7 +21,7 @@
             android:layout_marginTop="12dp"
             android:adjustViewBounds="true"
             android:contentDescription="@string/app_name"
-            android:src="@drawable/doju_wordmark" />
+            android:src="@drawable/playmore_logo" />
 
         <org.schabi.newpipe.views.NewPipeTextView
             android:id="@+id/drawer_header_newpipe_title"

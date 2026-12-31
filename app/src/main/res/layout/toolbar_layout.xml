@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- DOJU: same treatment as the bottom bar — the frame carries the pill
+<!-- PLAYMORE: same treatment as the bottom bar — the frame carries the pill
      geometry (margins, outline/clip — set up in MainActivity) and a solid
      fallback background, so a momentarily invalid blur frame degrades to a
      solid pill. The background must NOT sit on the BlurView itself: it
@@ -40,8 +40,7 @@
                     android:layout_gravity="start|center_vertical"
                     android:adjustViewBounds="true"
                     android:contentDescription="@string/app_name"
-                    android:src="@drawable/doju_wordmark"
-                    android:tint="#FC7E34"
+                    android:src="@drawable/playmore_logo"
                     android:visibility="gone" />
 
                 <include

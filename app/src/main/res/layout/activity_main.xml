@@ -17,7 +17,7 @@
             layout="@layout/toolbar_layout"
             android:id="@+id/toolbar_layout"/>
 
-        <!-- DOJU: the frame carries the pill geometry (margins,
+        <!-- PLAYMORE: the frame carries the pill geometry (margins,
              elevation, outline/clip — set up in MainActivity) and a solid
              fallback background in the existing card colour family, so if
              the BlurView inside momentarily has no valid frame the bar
@@ -58,7 +58,7 @@
 
         </FrameLayout>
 
-        <!-- DOJU: taller than the bar so the droplet can jump out of it.
+        <!-- PLAYMORE: taller than the bar so the droplet can jump out of it.
              Same side and bottom margins as the bar above; takes no touches. -->
         <org.schabi.newpipe.views.DojuNavFxView
             android:id="@+id/bottom_nav_fx"

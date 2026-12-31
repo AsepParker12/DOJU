@@ -590,7 +590,7 @@
 
                 </LinearLayout>
             </RelativeLayout>
-            <!-- DOJU: no scroll flags, so the tabs stay under the video. -->
+            <!-- PLAYMORE: no scroll flags, so the tabs stay under the video. -->
             <com.google.android.material.tabs.TabLayout
                 android:id="@+id/tab_layout"
                 android:layout_width="match_parent"
@@ -623,7 +623,7 @@
         android:layout_height="match_parent"
         android:alpha="0.9">
 
-        <!-- DOJU: the mini player is a bounded card (not a full-height
+        <!-- PLAYMORE: the mini player is a bounded card (not a full-height
              overlay): it carries the surface color, rounded corners and
              shadow, and hosts the live video surface while collapsed. -->
         <RelativeLayout
@@ -645,7 +645,7 @@
             android:scaleType="fitCenter"
             tools:ignore="ContentDescription" />
 
-        <!-- DOJU: while collapsed, the player's live video surface is
+        <!-- PLAYMORE: while collapsed, the player's live video surface is
              reparented into this 16:9 box (see VideoDetailFragment). -->
         <FrameLayout
             android:id="@+id/overlay_video_container"

@@ -41,7 +41,7 @@ configure<ApplicationExtension> {
 
     defaultConfig {
         applicationId = YSYNC_APPLICATION_ID
-        resValue("string", "app_name", "DOJU")
+        resValue("string", "app_name", "PLAYMORE")
         minSdk {
             version = release(NEWPIPE_VERSION_SDK_MIN)
         }
@@ -64,17 +64,17 @@ configure<ApplicationExtension> {
             // suffix the app id and the app name with git branch name
             if (normalizedWorkingBranch.isEmpty() || workingBranch in defaultBranches) {
                 applicationIdSuffix = ".debug"
-                resValue("string", "app_name", "DOJU Debug")
+                resValue("string", "app_name", "PLAYMORE Debug")
             } else {
                 applicationIdSuffix = ".debug.$normalizedWorkingBranch"
-                resValue("string", "app_name", "DOJU $workingBranch")
+                resValue("string", "app_name", "PLAYMORE $workingBranch")
             }
         }
 
         release {
             System.getProperty("packageSuffix")?.let { suffix ->
                 applicationIdSuffix = suffix
-                resValue("string", "app_name", "DOJU $suffix")
+                resValue("string", "app_name", "PLAYMORE $suffix")
             }
             isMinifyEnabled = true
             isShrinkResources = true
@@ -92,10 +92,10 @@ configure<ApplicationExtension> {
             // suffix the app id and the app name with git branch name
             if (normalizedWorkingBranch.isEmpty() || workingBranch in defaultBranches) {
                 applicationIdSuffix = ".continuous"
-                resValue("string", "app_name", "DOJU Continuous")
+                resValue("string", "app_name", "PLAYMORE Continuous")
             } else {
                 applicationIdSuffix = ".continuous.$normalizedWorkingBranch"
-                resValue("string", "app_name", "DOJU $workingBranch")
+                resValue("string", "app_name", "PLAYMORE $workingBranch")
             }
         }
     }
