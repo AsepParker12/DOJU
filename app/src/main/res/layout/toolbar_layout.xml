@@ -5,6 +5,7 @@
      solid pill. The background must NOT sit on the BlurView itself: it
      would cover the blur. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/top_blur_frame"
     android:layout_width="match_parent"
@@ -36,11 +37,13 @@
                 <ImageView
                     android:id="@+id/doju_title_logo"
                     android:layout_width="wrap_content"
-                    android:layout_height="22dp"
+                    android:layout_height="28dp"
                     android:layout_gravity="start|center_vertical"
                     android:adjustViewBounds="true"
                     android:contentDescription="@string/app_name"
                     android:src="@drawable/playmore_logo"
+                    android:tint="@null"
+                    app:tint="@null"
                     android:visibility="gone" />
 
                 <include
