@@ -94,9 +94,9 @@
     <string name="always">Atav</string>
     <string name="file">Restr</string>
     <string name="notifications">Rebuzadurioù</string>
-    <string name="notification_channel_name">Rebuzadur DOJU</string>
-    <string name="notification_channel_description">Rebuzadurioù evit al lenner DOJU</string>
-    <string name="app_update_notification_channel_description">Rebuzadurioù evit handelvoù nevez DOJU</string>
+    <string name="notification_channel_name">Rebuzadur PLAYMORE</string>
+    <string name="notification_channel_description">Rebuzadurioù evit al lenner PLAYMORE</string>
+    <string name="app_update_notification_channel_description">Rebuzadurioù evit handelvoù nevez PLAYMORE</string>
     <string name="streams_notification_channel_name">Lanvioù nevez</string>
     <string name="just_once">Ur wech nemetken</string>
     <string name="best_resolution">Diarunusted wellañ</string>
