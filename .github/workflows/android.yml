@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       publish_release:
-        description: "Publish GitHub Release v2.0.25"
+        description: "Publish GitHub Release v2.0.26"
         type: boolean
         default: false
 
@@ -51,34 +51,34 @@ jobs:
             --ks-key-alias ysync \
             --ks-pass env:KEYSTORE_PASSWORD \
             --key-pass env:KEYSTORE_PASSWORD \
-            --out PLAYMORE-2.0.25.apk aligned.apk
-          "$BT/apksigner" verify --print-certs PLAYMORE-2.0.25.apk
-          sha256sum PLAYMORE-2.0.25.apk > PLAYMORE-2.0.25.apk.sha256
-          ls -lh PLAYMORE-2.0.25.apk
+            --out PLAYMORE-2.0.26.apk aligned.apk
+          "$BT/apksigner" verify --print-certs PLAYMORE-2.0.26.apk
+          sha256sum PLAYMORE-2.0.26.apk > PLAYMORE-2.0.26.apk.sha256
+          ls -lh PLAYMORE-2.0.26.apk
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: PLAYMORE-2.0.25
+          name: PLAYMORE-2.0.26
           path: |
-            PLAYMORE-2.0.25.apk
-            PLAYMORE-2.0.25.apk.sha256
+            PLAYMORE-2.0.26.apk
+            PLAYMORE-2.0.26.apk.sha256
 
       - name: Publish GitHub Release
         if: ${{ inputs.publish_release }}
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v2.0.25
-          name: PLAYMORE v2.0.25
+          tag_name: v2.0.26
+          name: PLAYMORE v2.0.26
           files: |
-            PLAYMORE-2.0.25.apk
-            PLAYMORE-2.0.25.apk.sha256
+            PLAYMORE-2.0.26.apk
+            PLAYMORE-2.0.26.apk.sha256
           body: |
-            **PLAYMORE 2.0.25**
+            **PLAYMORE 2.0.26**
 
-            - Fix: switching to the next video after one finishes no longer errors out; the app reloads a fresh stream by itself instead of needing a restart
+            - Fix: launcher icon now matches the PLAYMORE logo and fills the whole icon shape with navy, no white edges, and only one PLAYMORE icon is installed
             - Same YouTube inside: Beranda, Live, Shorts, subscriptions, downloads and history, no ads, background play, popup player and downloads up to 4K
             - Based on NewPipe, credit to Team NewPipe
             - Installs over the previous version, your data stays
 
-            Install: download `PLAYMORE-2.0.25.apk` below and open it on your Android phone.
+            Install: download `PLAYMORE-2.0.26.apk` below and open it on your Android phone.
