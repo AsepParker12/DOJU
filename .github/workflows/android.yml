@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       publish_release:
-        description: "Publish GitHub Release v2.0.26"
+        description: "Publish GitHub Release v2.0.27"
         type: boolean
         default: false
 
@@ -51,34 +51,34 @@ jobs:
             --ks-key-alias ysync \
             --ks-pass env:KEYSTORE_PASSWORD \
             --key-pass env:KEYSTORE_PASSWORD \
-            --out PLAYMORE-2.0.26.apk aligned.apk
-          "$BT/apksigner" verify --print-certs PLAYMORE-2.0.26.apk
-          sha256sum PLAYMORE-2.0.26.apk > PLAYMORE-2.0.26.apk.sha256
-          ls -lh PLAYMORE-2.0.26.apk
+            --out PLAYMORE-2.0.27.apk aligned.apk
+          "$BT/apksigner" verify --print-certs PLAYMORE-2.0.27.apk
+          sha256sum PLAYMORE-2.0.27.apk > PLAYMORE-2.0.27.apk.sha256
+          ls -lh PLAYMORE-2.0.27.apk
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: PLAYMORE-2.0.26
+          name: PLAYMORE-2.0.27
           path: |
-            PLAYMORE-2.0.26.apk
-            PLAYMORE-2.0.26.apk.sha256
+            PLAYMORE-2.0.27.apk
+            PLAYMORE-2.0.27.apk.sha256
 
       - name: Publish GitHub Release
         if: ${{ inputs.publish_release }}
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v2.0.26
-          name: PLAYMORE v2.0.26
+          tag_name: v2.0.27
+          name: PLAYMORE v2.0.27
           files: |
-            PLAYMORE-2.0.26.apk
-            PLAYMORE-2.0.26.apk.sha256
+            PLAYMORE-2.0.27.apk
+            PLAYMORE-2.0.27.apk.sha256
           body: |
-            **PLAYMORE 2.0.26**
+            **PLAYMORE 2.0.27**
 
-            - Fix: launcher icon now matches the PLAYMORE logo and fills the whole icon shape with navy, no white edges, and only one PLAYMORE icon is installed
+            - Fix: About and every screen now say PLAYMORE, header logo shows the orange P, and the launcher icon P is sized like the original logo so nothing is clipped
             - Same YouTube inside: Beranda, Live, Shorts, subscriptions, downloads and history, no ads, background play, popup player and downloads up to 4K
             - Based on NewPipe, credit to Team NewPipe
             - Installs over the previous version, your data stays
 
-            Install: download `PLAYMORE-2.0.26.apk` below and open it on your Android phone.
+            Install: download `PLAYMORE-2.0.27.apk` below and open it on your Android phone.
